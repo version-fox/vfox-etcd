@@ -10,6 +10,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjguMC1hbHBoYS4w"
     },
     {
+        "name": "v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjcuNQ=="
+    },
+    {
         "name": "v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/v3.7.4",
@@ -88,6 +98,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjcuMC1hbHBoYS4w"
+    },
+    {
+        "name": "v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjYuMTg="
     },
     {
         "name": "v3.6.17",
@@ -338,6 +358,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjYuMC1hbHBoYS4w"
+    },
+    {
+        "name": "v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3YzLjUuMzc="
     },
     {
         "name": "v3.5.36",
@@ -3170,6 +3200,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjguMC1hbHBoYS4w"
     },
     {
+        "name": "tests/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/tests/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/tests/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjcuNQ=="
+    },
+    {
         "name": "tests/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/tests/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/tests/v3.7.4",
@@ -3248,6 +3288,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjcuMC1hbHBoYS4w"
+    },
+    {
+        "name": "tests/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/tests/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/tests/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjYuMTg="
     },
     {
         "name": "tests/v3.6.17",
@@ -3498,6 +3548,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjYuMC1hbHBoYS4w"
+    },
+    {
+        "name": "tests/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/tests/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/tests/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3Rlc3RzL3YzLjUuMzc="
     },
     {
         "name": "tests/v3.5.36",
@@ -3940,6 +4000,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My44LjAtYWxwaGEuMA=="
     },
     {
+        "name": "server/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/server/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/server/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My43LjU="
+    },
+    {
         "name": "server/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/server/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/server/v3.7.4",
@@ -4018,6 +4088,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My43LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "server/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/server/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/server/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My42LjE4"
     },
     {
         "name": "server/v3.6.17",
@@ -4268,6 +4348,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My42LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "server/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/server/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/server/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3NlcnZlci92My41LjM3"
     },
     {
         "name": "server/v3.5.36",
@@ -4710,6 +4800,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3JhZnQvdjMuNi4wLWFscGhhLjA="
     },
     {
+        "name": "raft/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/raft/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/raft/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3JhZnQvdjMuNS4zNw=="
+    },
+    {
         "name": "raft/v3.5.36",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/raft/v3.5.36",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/raft/v3.5.36",
@@ -5150,6 +5250,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My44LjAtYWxwaGEuMA=="
     },
     {
+        "name": "pkg/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/pkg/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/pkg/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My43LjU="
+    },
+    {
         "name": "pkg/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/pkg/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/pkg/v3.7.4",
@@ -5228,6 +5338,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My43LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "pkg/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/pkg/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/pkg/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My42LjE4"
     },
     {
         "name": "pkg/v3.6.17",
@@ -5478,6 +5598,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My42LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "pkg/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/pkg/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/pkg/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL3BrZy92My41LjM3"
     },
     {
         "name": "pkg/v3.5.36",
@@ -5920,6 +6050,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuOC4wLWFscGhhLjA="
     },
     {
+        "name": "etcdutl/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdutl/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdutl/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuNy41"
+    },
+    {
         "name": "etcdutl/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdutl/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdutl/v3.7.4",
@@ -5998,6 +6138,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuNy4wLWFscGhhLjA="
+    },
+    {
+        "name": "etcdutl/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdutl/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdutl/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuNi4xOA=="
     },
     {
         "name": "etcdutl/v3.6.17",
@@ -6248,6 +6398,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuNi4wLWFscGhhLjA="
+    },
+    {
+        "name": "etcdutl/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdutl/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdutl/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2R1dGwvdjMuNS4zNw=="
     },
     {
         "name": "etcdutl/v3.5.36",
@@ -6680,6 +6840,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuOC4wLWFscGhhLjA="
     },
     {
+        "name": "etcdctl/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdctl/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdctl/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuNy41"
+    },
+    {
         "name": "etcdctl/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdctl/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdctl/v3.7.4",
@@ -6758,6 +6928,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuNy4wLWFscGhhLjA="
+    },
+    {
+        "name": "etcdctl/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdctl/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdctl/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuNi4xOA=="
     },
     {
         "name": "etcdctl/v3.6.17",
@@ -7008,6 +7188,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuNi4wLWFscGhhLjA="
+    },
+    {
+        "name": "etcdctl/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/etcdctl/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/etcdctl/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2V0Y2RjdGwvdjMuNS4zNw=="
     },
     {
         "name": "etcdctl/v3.5.36",
@@ -7450,6 +7640,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My44LjAtYWxwaGEuMA=="
     },
     {
+        "name": "client/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My43LjU="
+    },
+    {
         "name": "client/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v3.7.4",
@@ -7528,6 +7728,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My43LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "client/v3.6.18",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v3.6.18",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v3.6.18",
+        "commit": {
+            "sha": "b75920eaf0766ba8c1cb373a6b426a1004986002",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b75920eaf0766ba8c1cb373a6b426a1004986002"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My42LjE4"
     },
     {
         "name": "client/v3.6.17",
@@ -7778,6 +7988,16 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/fb559105006337157635673f216c2f1392050f83"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My42LjAtYWxwaGEuMA=="
+    },
+    {
+        "name": "client/v3.5.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v3.5.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v3.5.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92My41LjM3"
     },
     {
         "name": "client/v3.5.36",
@@ -8250,6 +8470,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92Mi4zMDYuMC1hbHBoYS4w"
     },
     {
+        "name": "client/v2.305.37",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v2.305.37",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v2.305.37",
+        "commit": {
+            "sha": "2f2d50fba667842387f67a5dfcbbeb497768a5a2",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/2f2d50fba667842387f67a5dfcbbeb497768a5a2"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC92Mi4zMDUuMzc="
+    },
+    {
         "name": "client/v2.305.36",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/v2.305.36",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/v2.305.36",
@@ -8690,6 +8920,16 @@
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuOC4wLWFscGhhLjA="
     },
     {
+        "name": "client/pkg/v3.7.5",
+        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.7.5",
+        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.7.5",
+        "commit": {
+            "sha": "fa584c3d18508839a18415675572391aeacd0646",
+            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fa584c3d18508839a18415675572391aeacd0646"
+        },
+        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNy41"
+    },
+    {
         "name": "client/pkg/v3.7.4",
         "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.7.4",
         "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.7.4",
@@ -8758,245 +8998,5 @@
             "url": "https://api.github.com/repos/etcd-io/etcd/commits/7ee95a61a02ceea4ca7400342f75fdab7677943b"
         },
         "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNy4wLWJldGEuMA=="
-    },
-    {
-        "name": "client/pkg/v3.7.0-alpha.0",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.7.0-alpha.0",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.7.0-alpha.0",
-        "commit": {
-            "sha": "f19aca68580f74f27ed371d0e09e9ef6b1b2b93d",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/f19aca68580f74f27ed371d0e09e9ef6b1b2b93d"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNy4wLWFscGhhLjA="
-    },
-    {
-        "name": "client/pkg/v3.6.17",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.17",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.17",
-        "commit": {
-            "sha": "0689586e360e2c6b46f95ad5634c25d5fa1683db",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/0689586e360e2c6b46f95ad5634c25d5fa1683db"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xNw=="
-    },
-    {
-        "name": "client/pkg/v3.6.16",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.16",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.16",
-        "commit": {
-            "sha": "0b065e61c679ea81f6862bb24c9815f7fc673966",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/0b065e61c679ea81f6862bb24c9815f7fc673966"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xNg=="
-    },
-    {
-        "name": "client/pkg/v3.6.15",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.15",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.15",
-        "commit": {
-            "sha": "a3346427fbe6e456e9b6d6e429346481c6be7c71",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/a3346427fbe6e456e9b6d6e429346481c6be7c71"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xNQ=="
-    },
-    {
-        "name": "client/pkg/v3.6.14",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.14",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.14",
-        "commit": {
-            "sha": "fc04cf702b0a46c2fd85547a2be05705b100a496",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/fc04cf702b0a46c2fd85547a2be05705b100a496"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xNA=="
-    },
-    {
-        "name": "client/pkg/v3.6.13",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.13",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.13",
-        "commit": {
-            "sha": "b0f9ef190952e6e66a778513097a02ee41220727",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/b0f9ef190952e6e66a778513097a02ee41220727"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xMw=="
-    },
-    {
-        "name": "client/pkg/v3.6.12",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.12",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.12",
-        "commit": {
-            "sha": "90b034a02766ab83e425f9b79262311f508dba4e",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/90b034a02766ab83e425f9b79262311f508dba4e"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xMg=="
-    },
-    {
-        "name": "client/pkg/v3.6.11",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.11",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.11",
-        "commit": {
-            "sha": "ec166e2292a58365c90e96fcd206b3b74938d49d",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/ec166e2292a58365c90e96fcd206b3b74938d49d"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xMQ=="
-    },
-    {
-        "name": "client/pkg/v3.6.10",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.10",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.10",
-        "commit": {
-            "sha": "db8d13a5421fcbd1c5825a148735b80c7d36cd2d",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/db8d13a5421fcbd1c5825a148735b80c7d36cd2d"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4xMA=="
-    },
-    {
-        "name": "client/pkg/v3.6.9",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.9",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.9",
-        "commit": {
-            "sha": "85651fa521731aaecad76ff81dee5450a766c874",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/85651fa521731aaecad76ff81dee5450a766c874"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi45"
-    },
-    {
-        "name": "client/pkg/v3.6.8",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.8",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.8",
-        "commit": {
-            "sha": "4e814e204934c3c682d9e185db1dfb646d2510b3",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/4e814e204934c3c682d9e185db1dfb646d2510b3"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi44"
-    },
-    {
-        "name": "client/pkg/v3.6.7",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.7",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.7",
-        "commit": {
-            "sha": "e838ef116fc368b321ddf2e424167b15174fb80d",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/e838ef116fc368b321ddf2e424167b15174fb80d"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi43"
-    },
-    {
-        "name": "client/pkg/v3.6.6",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.6",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.6",
-        "commit": {
-            "sha": "d2809cf0019f84c221e026bb2ac6486d011b1d91",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/d2809cf0019f84c221e026bb2ac6486d011b1d91"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi42"
-    },
-    {
-        "name": "client/pkg/v3.6.5",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.5",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.5",
-        "commit": {
-            "sha": "a0614505aff9b8ff469e9c59c2d979a5936d13f4",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/a0614505aff9b8ff469e9c59c2d979a5936d13f4"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi41"
-    },
-    {
-        "name": "client/pkg/v3.6.4",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.4",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.4",
-        "commit": {
-            "sha": "5400cdc39b829ee5dadacb77002256cf86357da1",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/5400cdc39b829ee5dadacb77002256cf86357da1"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi40"
-    },
-    {
-        "name": "client/pkg/v3.6.3",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.3",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.3",
-        "commit": {
-            "sha": "1ed440dc2be4bfcfb06aa1f83a5114727438eaa8",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/1ed440dc2be4bfcfb06aa1f83a5114727438eaa8"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4z"
-    },
-    {
-        "name": "client/pkg/v3.6.2",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.2",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.2",
-        "commit": {
-            "sha": "6088ddf90a3c481f7902dd919e7aa0ff9ec57ad5",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/6088ddf90a3c481f7902dd919e7aa0ff9ec57ad5"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4y"
-    },
-    {
-        "name": "client/pkg/v3.6.1",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.1",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.1",
-        "commit": {
-            "sha": "a4708beb0f5dfba937145762516ac98f15797940",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/a4708beb0f5dfba937145762516ac98f15797940"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4x"
-    },
-    {
-        "name": "client/pkg/v3.6.0",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0",
-        "commit": {
-            "sha": "f5d605a93abe2fdfa13880aab0f1f3a4203628dd",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/f5d605a93abe2fdfa13880aab0f1f3a4203628dd"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4w"
-    },
-    {
-        "name": "client/pkg/v3.6.0-rc.5",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0-rc.5",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0-rc.5",
-        "commit": {
-            "sha": "115f15ed9b05db17c7a15e58e83523ab79381364",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/115f15ed9b05db17c7a15e58e83523ab79381364"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4wLXJjLjU="
-    },
-    {
-        "name": "client/pkg/v3.6.0-rc.4",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0-rc.4",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0-rc.4",
-        "commit": {
-            "sha": "52bddd02664e86b254a7063e070689e7fef88ce2",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/52bddd02664e86b254a7063e070689e7fef88ce2"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4wLXJjLjQ="
-    },
-    {
-        "name": "client/pkg/v3.6.0-rc.3",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0-rc.3",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0-rc.3",
-        "commit": {
-            "sha": "3325414d87a1c9ffd31bcd068cd41f70297d7808",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/3325414d87a1c9ffd31bcd068cd41f70297d7808"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4wLXJjLjM="
-    },
-    {
-        "name": "client/pkg/v3.6.0-rc.2",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0-rc.2",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0-rc.2",
-        "commit": {
-            "sha": "c2d963e46744908e43a3ccde58066a1df80a202f",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/c2d963e46744908e43a3ccde58066a1df80a202f"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4wLXJjLjI="
-    },
-    {
-        "name": "client/pkg/v3.6.0-rc.1",
-        "zipball_url": "https://api.github.com/repos/etcd-io/etcd/zipball/refs/tags/client/pkg/v3.6.0-rc.1",
-        "tarball_url": "https://api.github.com/repos/etcd-io/etcd/tarball/refs/tags/client/pkg/v3.6.0-rc.1",
-        "commit": {
-            "sha": "12ac41a87e5bcc500cd99fc0f1102133687fa743",
-            "url": "https://api.github.com/repos/etcd-io/etcd/commits/12ac41a87e5bcc500cd99fc0f1102133687fa743"
-        },
-        "node_id": "MDM6UmVmMTEyMjUwMTQ6cmVmcy90YWdzL2NsaWVudC9wa2cvdjMuNi4wLXJjLjE="
     }
 ]
