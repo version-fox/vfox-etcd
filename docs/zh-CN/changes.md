@@ -4,6 +4,11 @@
 
 以下是每个发布版本中用户能够感知到的变化。GitHub 的发布页面列出了对应的拉取请求。
 
+## Unreleased
+
+- `vfox link --detect etcd` 会跳过 `vfox use` 创建的会话、项目和全局链接。使用旧目录 `~/.version-fox` 或单独设置 `VFOX_HOME` 时也生效。这样可以避免重复添加 `3.5.12-path` 之类的条目，防止它们在清理会话后失效。参见 [link.md](link.md)。
+- `vfox search etcd` 的版本列表新增了 etcd 3.7.5、3.6.18 和 3.5.37。
+
 ## 0.2.5 (2026-11-24)
 
 - 拒绝安装时，插件会打印消息，之后不再出现堆栈回溯。这包括：版本不是发布版本、GitHub 上没有该发布版本、`BUILD_WITH_FAILPOINT` 的值不是 `yes`、failpoint 构建缺少 `git`、`go` 或 `make`，以及发布版本没有 gofail 目标。此前这些情况都在消息之后附带堆栈回溯。参见 [troubleshooting.md](troubleshooting.md)。
