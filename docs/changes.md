@@ -4,6 +4,11 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## 0.2.6 (2026-12-25)
+
+- `vfox link --detect etcd` skips the session, project and global links created by `vfox use`, including links under `~/.version-fox` or with a separate `VFOX_HOME`. This prevents duplicate entries such as `3.5.12-path` that can break when a session is cleaned up. See [link.md](link.md).
+- `vfox search etcd` now lists etcd 3.7.5, 3.6.18 and 3.5.37.
+
 ## 0.2.5 (2026-11-24)
 
 - A refusal of an install prints its message without a stack traceback: an invalid version, a release that GitHub does not have, a `BUILD_WITH_FAILPOINT` value other than `yes`, a missing `git`, `go` or `make` for the failpoint build, and a release with no gofail target. Before, each of them printed its message with a stack traceback below it. See [troubleshooting.md](troubleshooting.md).

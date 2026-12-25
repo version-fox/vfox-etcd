@@ -133,3 +133,46 @@ options.getenv = function(name)
     return windows_env[name]
 end
 assert(#detect.find_all(options) == 0, "vfox installs are skipped")
+
+-- Session, project and legacy user links can point at an installed etcd. A separate
+-- VFOX_HOME only changes the shared directories, not these user/project links.
+local function check_managed_paths(os_type, env, dirs, unmanaged)
+    local separator = os_type == "windows" and "\\" or "/"
+    local path_separator = os_type == "windows" and ";" or ":"
+    local binary = os_type == "windows" and "etcd.exe" or "etcd"
+    local binaries, versions = {}, {}
+    local entries = {}
+    for _, dir in ipairs(dirs) do
+        local path = dir .. separator .. binary
+        binaries[path], versions[path] = true, "3.5.12"
+        table.insert(entries, dir)
+    end
+    local unmanaged_binary = unmanaged .. separator .. binary
+    binaries[unmanaged_binary], versions[unmanaged_binary] = true, "3.5.12"
+    table.insert(entries, unmanaged)
+    env.PATH = table.concat(entries, path_separator)
+    local opts, probes = fake(binaries, versions)
+    opts.os = os_type
+    opts.getenv = function(name)
+        return env[name]
+    end
+    local result = detect.find_all(opts)
+    assert(#probes == 1 and probes[1] == unmanaged_binary, table.concat(probes, "; "))
+    assert(#result == 1 and result[1].note == unmanaged_binary, names(result))
+end
+
+check_managed_paths("linux", { HOME = "/home/me", VFOX_HOME = "/mnt/sdk/" }, {
+    "/home/me/.vfox/sdks/etcd",
+    "/home/me/.version-fox/sdks/etcd",
+    "/home/me/.vfox/tmp/20261223-42/etcd",
+    "/home/me/.version-fox/tmp/20261223-42/etcd",
+    "/projects/game/.vfox/sdks/etcd",
+    "/mnt/sdk/cache/etcd/v-3.5.12/etcd-3.5.12",
+}, "/projects/game/.vfox/sdks/etcd-tools")
+
+check_managed_paths("windows", { USERPROFILE = "C:\\Users\\me", VFOX_HOME = "D:\\vfox-sdk\\" }, {
+    "C:\\Users\\me\\.VFOX\\sdks\\etcd",
+    "C:\\Users\\me\\.version-fox\\tmp\\20261223-42\\etcd",
+    "C:\\Projects\\game\\.vfox\\sdks\\etcd",
+    "D:\\vfox-sdk\\cache\\etcd\\v-3.5.12\\etcd-3.5.12",
+}, "C:\\Projects\\game\\.vfox\\sdks\\etcd-tools")

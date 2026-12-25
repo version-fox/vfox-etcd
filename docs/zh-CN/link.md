@@ -50,7 +50,7 @@ vfox use -g etcd@3.5.12-system
 
 插件会跳过以下内容：
 
-- vfox 自己的安装，即 `VFOX_HOME/sdks/etcd` 和 `VFOX_HOME/cache/etcd` 下的安装（默认为 `~/.vfox/sdks/etcd` 和 `~/.vfox/cache/etcd`）；
+- vfox 自己的 etcd 安装和链接，包括 `.vfox` 或旧版 `.version-fox` 目录下的会话、项目和全局链接，以及 `VFOX_HOME/sdks` 和 `VFOX_HOME/cache` 下的 etcd；
 - shim 目录，例如版本管理器加入 `PATH` 的那些目录，因为 shim 只会转发到其他位置的安装；
 - 不会打印 etcd 版本的可执行文件；
 - 已经列出过的目录。

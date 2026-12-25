@@ -50,7 +50,7 @@ If two installations would get the same name, the first one found wins, and `PAT
 
 The plugin skips:
 
-- vfox's own installations, which are the ones under `VFOX_HOME/sdks/etcd` and `VFOX_HOME/cache/etcd` (by default `~/.vfox/sdks/etcd` and `~/.vfox/cache/etcd`),
+- vfox's own etcd installations and links under `.vfox` or the older `.version-fox` directory (including session, project and global links), and etcd under `VFOX_HOME/sdks` or `VFOX_HOME/cache`,
 - shim directories, such as the ones version managers put on `PATH`, because a shim only forwards to an installation somewhere else,
 - a binary that does not print an etcd version,
 - a directory that is already listed.

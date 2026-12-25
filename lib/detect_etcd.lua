@@ -86,25 +86,32 @@ local function prefix_of(dir)
     return parent
 end
 
--- The installations that vfox manages, under sdks/etcd and cache/etcd, and the shims of version
--- managers, which only forward to an installation that is elsewhere.
+-- Vfox keeps user/project links under .vfox (or the old .version-fox), even
+-- when VFOX_HOME moves its shared install directory elsewhere.
 local function is_managed(dir, os_type, getenv)
     local windows = os_type == "windows"
-    local separator = windows and "\\" or "/"
-    local vfox_home = getenv("VFOX_HOME")
-    if vfox_home == nil or vfox_home == "" then
-        local home = getenv(windows and "USERPROFILE" or "HOME")
-        if home == nil or home == "" then
-            return false
-        end
-        vfox_home = home .. separator .. ".vfox"
-    end
     local normalized = normalize(dir, windows)
-    for _, sub in ipairs({ "sdks", "cache" }) do
-        local root = normalize(vfox_home .. separator .. sub .. separator .. "etcd", windows)
-        -- Whole path segments only: .../sdks/etcd-tools is not an installation of vfox.
-        if normalized == root or string.sub(normalized, 1, #root + 1) == root .. "/" then
+    local path = "/" .. normalized .. "/"
+    for _, root in ipairs({ ".vfox", ".version-fox" }) do
+        for _, sub in ipairs({ "sdks", "cache" }) do
+            if string.find(path, "/" .. root .. "/" .. sub .. "/etcd/", 1, true) then
+                return true
+            end
+        end
+        local pattern = "/" .. string.gsub(root, "([%.%-])", "%%%1") .. "/tmp/[^/]+/etcd/"
+        if string.match(path, pattern) then
             return true
+        end
+    end
+    local vfox_home = getenv("VFOX_HOME")
+    if vfox_home ~= nil and vfox_home ~= "" then
+        local root = normalize(strip_trailing(vfox_home), windows)
+        for _, sub in ipairs({ "sdks", "cache" }) do
+            local managed = root .. "/" .. sub .. "/etcd"
+            -- Whole path segments only: .../sdks/etcd-tools is not an installation of vfox.
+            if normalized == managed or string.sub(normalized, 1, #managed + 1) == managed .. "/" then
+                return true
+            end
         end
     end
     return string.match(normalized, "([^/]+)$") == "shims"
