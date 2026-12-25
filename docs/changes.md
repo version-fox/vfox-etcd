@@ -4,7 +4,7 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
-## Unreleased
+## 0.2.6 (2026-12-25)
 
 - `vfox link --detect etcd` skips the session, project and global links created by `vfox use`, including links under `~/.version-fox` or with a separate `VFOX_HOME`. This prevents duplicate entries such as `3.5.12-path` that can break when a session is cleaned up. See [link.md](link.md).
 - `vfox search etcd` now lists etcd 3.7.5, 3.6.18 and 3.5.37.

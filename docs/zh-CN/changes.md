@@ -4,7 +4,7 @@
 
 以下是每个发布版本中用户能够感知到的变化。GitHub 的发布页面列出了对应的拉取请求。
 
-## Unreleased
+## 0.2.6 (2026-12-25)
 
 - `vfox link --detect etcd` 会跳过 `vfox use` 创建的会话、项目和全局链接。使用旧目录 `~/.version-fox` 或单独设置 `VFOX_HOME` 时也生效。这样可以避免重复添加 `3.5.12-path` 之类的条目，防止它们在清理会话后失效。参见 [link.md](link.md)。
 - `vfox search etcd` 的版本列表新增了 etcd 3.7.5、3.6.18 和 3.5.37。
