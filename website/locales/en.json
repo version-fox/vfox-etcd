@@ -59,7 +59,7 @@
   "guide3_title": "Prepare etcd for fault injection",
   "guide3_text": "Set the build option before installation, then expose a local failpoint endpoint through GOFAIL_HTTP.",
   "guide3_detail": "Failpoint mode clones the release tag of the requested version and builds that source. Prepare Git, GNU Make and the Go version required by the go.mod of that release.",
-  "guide3_note": "Use a fresh installation: an already installed version must be uninstalled before changing build mode. This example starts etcd in a test environment; press Ctrl+C to stop.",
+  "guide3_note": "Use a fresh installation. To keep an existing 3.5.12 installation on vfox 1.1.1, add --as fp to the install command and run etcd@fp with vfox exec. Press Ctrl+C to stop the test server.",
   "faq2_question": "Which platforms support failpoint builds?",
   "faq2_answer": "Unix-like systems only. Normal Windows installation uses upstream release archives.",
   "faq3_question": "Which commands are installed?",

@@ -59,7 +59,7 @@
   "guide3_title": "为故障注入准备 etcd",
   "guide3_text": "设置构建选项后安装，再通过 GOFAIL_HTTP 暴露本地 failpoint 控制端点。",
   "guide3_detail": "failpoint 模式克隆所请求版本的发布标签，并从该源码构建。请准备 Git、GNU Make 以及该发布版本 go.mod 要求的 Go 版本。",
-  "guide3_note": "请使用全新安装：如果该版本已安装，切换构建模式前需先卸载。示例会在测试环境启动 etcd，按 Ctrl+C 停止。",
+  "guide3_note": "请使用全新安装。若要在 vfox 1.1.1 上保留已有的 3.5.12，请在安装命令后加上 --as fp，并在 vfox exec 中指定 etcd@fp。按 Ctrl+C 停止测试服务器。",
   "faq2_question": "failpoint 支持哪些平台？",
   "faq2_answer": "仅支持 Unix 系统。普通 Windows 安装使用上游发布包。",
   "faq3_question": "安装后有哪些命令？",
