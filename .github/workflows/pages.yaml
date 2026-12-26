@@ -53,8 +53,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: python3 website/build.py --base-url "$SITE_URL"
-      - name: Verify clipboard feedback in Chrome
-        run: python3 website/check_copy.py
+      - name: Verify clipboard feedback and chapter navigation in Chrome
+        run: python3 website/check_browser.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

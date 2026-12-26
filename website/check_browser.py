@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Exercise the built page in Chrome without touching the system clipboard."""
+"""Exercise clipboard feedback and the video player on both built routes in Chrome."""
 
 import os
 import shutil
@@ -54,7 +54,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     await pending;
     if (button.textContent !== labels.copy || status.textContent !== labels.copy_error)
       throw Error("late completion replaced a newer result");
-    document.title = "copy checks passed";
+
+    const video = document.querySelector(".film video");
+    const play = document.querySelector(".play");
+    if (play.hidden || video.readyState !== 0) throw Error("expected a cold player");
+    const metadata = new Promise(resolve => {
+      video.addEventListener("loadedmetadata", resolve, { once: true });
+    });
+    play.click();
+    await metadata;
+    if (video.seeking) throw Error("first play sought back to zero");
+    if (!video.controls || !play.hidden) throw Error("player controls not enabled");
+
+    const steps = document.querySelectorAll(".chapters button");
+    steps[1].click();
+    const target = Number(steps[1].dataset.seek);
+    if (!(target > 0 && Math.abs(video.currentTime - target) < .1))
+      throw Error("chapter did not advance playback");
+    steps[0].click();
+    if (video.currentTime !== 0) throw Error("could not return to the first chapter");
+    document.title = "browser checks passed";
   } catch (error) {
     document.title = error.message;
   }
@@ -85,8 +104,8 @@ def check():
                 timeout=40,
             )
             title = dom.partition("<title>")[2].partition("</title>")[0]
-            if title != "copy checks passed":
-                raise RuntimeError(f"{route}: copy checks failed ({title})")
+            if title != "browser checks passed":
+                raise RuntimeError(f"{route}: browser checks failed ({title})")
             print(f"{route}: {title}")
 
 
