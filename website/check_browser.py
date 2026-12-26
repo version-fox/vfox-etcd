@@ -25,38 +25,65 @@ SITE = Path(__file__).resolve().parents[1] / "_site"
 PROBE = """
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
-  const button = document.querySelector(".copy-button");
-  const code = button.closest(".command-block").querySelector("code");
-  const status = document.getElementById("copy-status");
-  const labels = JSON.parse(document.body.dataset.copy);
-  let payload, result;
-  Object.defineProperty(navigator, "clipboard", { value: {
-    writeText(text) { payload = text; return result; }
-  }});
-  const click = async (promise) => {
-    payload = null;
-    result = promise;
-    button.click();
-    await promise.catch(() => {});
-    if (!code.textContent || payload !== code.textContent) throw Error("wrong command");
-  };
+  const missing = Number(new URLSearchParams(location.search).get("missing"));
 
-  try {
-    await click(Promise.resolve());
+  async function checkClipboard() {
+    const button = document.querySelector("#show-etcd .copy-button");
+    const other = document.querySelector("#panel-vfox .copy-button");
+    const command = target => target.closest(".command-block").querySelector("code").textContent;
+    const status = document.getElementById("copy-status");
+    const labels = JSON.parse(document.body.dataset.copy);
+    let payload, result;
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText(text) { payload = text; return result; }
+    }});
+    const click = async (target, promise) => {
+      payload = null;
+      result = promise;
+      target.click();
+      // Another button may be clicked before this write finishes.
+      if (!command(target) || payload !== command(target)) throw Error("wrong command");
+      await promise.catch(() => {});
+    };
+    const denied = () => Promise.reject(new DOMException("denied", "NotAllowedError"));
+
+    await click(button, Promise.resolve());
     if (button.textContent !== labels.copied || status.textContent !== labels.copied)
       throw Error("missing success");
-    await click(Promise.reject(new DOMException("denied", "NotAllowedError")));
+    await click(button, denied());
     if (button.textContent !== labels.copy || status.textContent !== labels.copy_error ||
-        getSelection().toString() !== code.textContent) throw Error("stale success after rejection");
+        !status.classList.contains("notice") || getSelection().toString() !== command(button))
+      throw Error("stale success after rejection");
 
-    let finish;
-    const pending = click(new Promise(resolve => { finish = resolve; }));
-    await click(Promise.reject(new DOMException("denied", "NotAllowedError")));
-    finish();
-    await pending;
-    if (button.textContent !== labels.copy || status.textContent !== labels.copy_error)
-      throw Error("late completion replaced a newer result");
+    for (const newer of [button, other]) {
+      let finish;
+      const pending = click(button, new Promise(resolve => { finish = resolve; }));
+      if (status.textContent || status.classList.contains("notice"))
+        throw Error("old refusal still visible while copying");
+      await click(newer, denied());
+      finish();
+      await pending;
+      if (button.textContent !== labels.copy || status.textContent !== labels.copy_error ||
+          getSelection().toString() !== command(newer)) {
+        const where = newer === button ? "the same button" : "another button";
+        throw Error("late completion replaced a newer result on " + where);
+      }
+    }
 
+    // Cross the first 2.4 s deadline while the second success is still fresh.
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    await click(button, Promise.resolve());
+    await wait(1500);
+    await click(button, Promise.resolve());
+    await wait(1200);
+    if (button.textContent !== labels.copied) throw Error("old timer cleared the newer label");
+    if (status.textContent !== labels.copied) throw Error("old timer cleared the newer message");
+    await wait(1500);
+    if (button.textContent !== labels.copy || status.textContent)
+      throw Error("success feedback did not expire");
+  }
+
+  async function checkPlayer() {
     const video = document.querySelector(".film video");
     const play = document.querySelector(".play");
     const chapters = document.querySelector(".chapters");
@@ -67,7 +94,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       throw Error("expected a cold player");
 
     const sources = [...video.querySelectorAll("source")];
-    const missing = Number(new URLSearchParams(location.search).get("missing"));
     const once = (target, event) =>
       new Promise(resolve => target.addEventListener(event, resolve, { once: true }));
     const failures = sources.slice(0, missing).map(source => {
@@ -80,7 +106,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (missing === sources.length) {
       if (!play.hidden || !chapters.hidden || jumps.some(jump => !jump.hidden) || !transcript.open)
         throw Error("the transcript did not replace the unavailable player");
-      document.title = "browser checks passed";
       return;
     }
     await metadata;
@@ -97,6 +122,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       throw Error("chapter did not advance playback");
     steps[0].click();
     if (video.currentTime !== 0) throw Error("could not return to the first chapter");
+  }
+
+  try {
+    // Start loading media before virtual time advances past the load event.
+    document.title = "waiting for the player";
+    await checkPlayer();
+    if (!missing) {
+      document.title = "waiting for clipboard feedback";
+      await checkClipboard();
+    }
     document.title = "browser checks passed";
   } catch (error) {
     document.title = error.message;
@@ -122,6 +157,7 @@ def probe(route, url, profile):
             "--disable-background-networking",
             "--no-first-run",
             f"--user-data-dir={profile}",
+            "--virtual-time-budget=6000",
             "--dump-dom",
             url,
         ],
