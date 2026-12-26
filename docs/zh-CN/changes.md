@@ -4,6 +4,11 @@
 
 以下是每个发布版本中用户能够感知到的变化。GitHub 的发布页面列出了对应的拉取请求。
 
+## Unreleased
+
+- `vfox use` 支持按版本前缀（如 `etcd@3.5`）选择已安装的版本。在 vfox 1.1.1 中，`vfox exec` 可以自动安装缺少的版本，`--as` 创建的副本可以手动选择，也可以在卸载全局版本后自动接替它。
+- `vfox link --detect etcd` 可以识别输出 `etcd version 2.0.10` 或 `etcd version 0.4.9` 的旧版二进制文件。
+
 ## 0.2.6 (2026-12-25)
 
 - `vfox link --detect etcd` 会跳过 `vfox use` 创建的会话、项目和全局链接。使用旧目录 `~/.version-fox` 或单独设置 `VFOX_HOME` 时也生效。这样可以避免重复添加 `3.5.12-path` 之类的条目，防止它们在清理会话后失效。参见 [link.md](link.md)。
