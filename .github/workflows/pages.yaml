@@ -39,8 +39,11 @@ jobs:
     permissions:
       contents: read
       pages: read
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
+        id: checkout
         with:
           # Releases create a version commit after their original triggering SHA.
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
@@ -59,9 +62,33 @@ jobs:
         with:
           path: _site
 
+  windows:
+    name: Check both routes in Chrome on Windows
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - name: Check the same Pages artifact with the Windows code page
+        env:
+          CHROME_BIN: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+        run: |
+          New-Item -ItemType Directory _site
+          tar -xf artifact.tar -C _site
+          python -c "import locale, sys; print('Preferred encoding', locale.getpreferredencoding(False), 'UTF-8 mode', sys.flags.utf8_mode)"
+          python website/check_browser.py
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, windows]
     runs-on: ubuntu-latest
     permissions:
       pages: write

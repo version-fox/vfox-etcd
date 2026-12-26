@@ -90,7 +90,7 @@ def check():
             page = site / route
             source = page.read_text(encoding="utf-8")
             page.write_text(source.replace("</body>", PROBE + "</body>"), encoding="utf-8")
-            dom = subprocess.check_output(
+            output = subprocess.check_output(
                 [
                     chrome,
                     "--headless",
@@ -100,9 +100,13 @@ def check():
                     "--dump-dom",
                     page.as_uri(),
                 ],
-                text=True,
                 timeout=40,
             )
+            # Decode in the main thread so a Windows pipe reader can't hide the error.
+            try:
+                dom = output.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise RuntimeError(f"{route}: Chrome returned invalid UTF-8 at byte {error.start}") from error
             title = dom.partition("<title>")[2].partition("</title>")[0]
             if title != "browser checks passed":
                 raise RuntimeError(f"{route}: browser checks failed ({title})")
