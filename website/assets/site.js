@@ -14,62 +14,172 @@
 "use strict";
 
 const labels = JSON.parse(document.body.dataset.copy);
-const tabs = [...document.querySelectorAll("[data-tab]")];
-const panels = [...document.querySelectorAll("[data-panel]")];
-document.body.classList.add("enhanced");
-document.querySelector(".manager-tabs").setAttribute("role", "tablist");
+const query = new URLSearchParams(location.search);
 
-function selectManager(tab) {
-  for (const item of tabs) {
-    const selected = item === tab;
-    item.setAttribute("role", "tab");
-    item.setAttribute("aria-selected", String(selected));
-    item.tabIndex = selected ? 0 : -1;
-  }
-  for (const panel of panels) {
-    panel.setAttribute("role", "tabpanel");
-    panel.hidden = panel.dataset.panel !== tab.dataset.tab;
-    panel.tabIndex = 0;
-  }
-}
+// The tool preview and the installer have independent tab stops and selection.
+function setupTabs(group, initial) {
+  const tabs = [...group.querySelectorAll("[data-tab]")];
+  const panels = [...group.querySelectorAll("[data-panel]")];
+  group.querySelector("[data-tab-list]").setAttribute("role", "tablist");
 
-for (const tab of tabs) {
-  tab.addEventListener("click", () => selectManager(tab));
-  tab.addEventListener("keydown", (event) => {
-    let target;
-    if (event.key === "ArrowRight") target = tabs[(tabs.indexOf(tab) + 1) % tabs.length];
-    if (event.key === "ArrowLeft") target = tabs[(tabs.indexOf(tab) + tabs.length - 1) % tabs.length];
-    if (event.key === "Home") target = tabs[0];
-    if (event.key === "End") target = tabs[tabs.length - 1];
-    if (target) {
-      event.preventDefault();
-      selectManager(target);
-      target.focus();
+  function select(tab) {
+    group.dataset.choice = tab.dataset.tab;
+    for (const button of tabs) {
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", String(button === tab));
+      button.tabIndex = button === tab ? 0 : -1;
     }
+    for (const panel of panels) {
+      panel.setAttribute("role", "tabpanel");
+      panel.hidden = panel.dataset.panel !== group.dataset.choice;
+      panel.tabIndex = 0;
+    }
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (event) => {
+      let target;
+      if (event.key === "ArrowRight") target = tabs[(index + 1) % tabs.length];
+      if (event.key === "ArrowLeft") target = tabs[(index + tabs.length - 1) % tabs.length];
+      if (event.key === "Home") target = tabs[0];
+      if (event.key === "End") target = tabs[tabs.length - 1];
+      if (target) {
+        event.preventDefault();
+        select(target);
+        target.focus();
+      }
+    });
   });
+  select(tabs.find(tab => tab.dataset.tab === initial) || tabs[0]);
 }
-selectManager(tabs[0]);
+
+const tools = document.querySelector(".tool-picker");
+const installer = document.querySelector(".install-commands");
+setupTabs(tools, query.get("tool"));
+setupTabs(installer, query.get("manager"));
+document.body.classList.add("enhanced");
 
 for (const button of document.querySelectorAll(".copy-button")) {
+  const code = button.closest(".command-block").querySelector("code");
+  const status = document.getElementById("copy-status");
+  let reset;
   button.addEventListener("click", async () => {
-    const code = button.closest(".command-block").querySelector("code").textContent;
-    const status = document.getElementById("copy-status");
+    clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(code.textContent);
       button.textContent = labels.copied;
       status.textContent = labels.copied;
-      setTimeout(() => { button.textContent = labels.copy; }, 1800);
     } catch {
+      // Select the command, never the output or the prompt.
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
       status.textContent = labels.copy_error;
+      status.classList.add("notice");
     }
+    reset = setTimeout(() => {
+      button.textContent = labels.copy;
+      status.classList.remove("notice");
+      status.textContent = "";
+    }, 2400);
   });
 }
 
-// Preserve the section when switching between the fully rendered locale routes.
-for (const link of document.querySelectorAll("[data-language]")) {
-  link.addEventListener("click", () => {
-    const target = new URL(link.getAttribute("href"), location.href);
-    target.hash = location.hash;
-    link.href = target.href;
+const movie = document.querySelector(".film video");
+const start = document.querySelector(".play");
+const list = document.querySelector(".chapters");
+const chapters = [...list.querySelectorAll("button")];
+const jumpLinks = document.querySelectorAll(".watch-step");
+let pendingTime = null;
+
+function enableChapters() {
+  list.hidden = false;
+  movie.controls = false;
+  start.hidden = false;
+  for (const jump of jumpLinks) jump.hidden = false;
+
+  function seekWhenReady() {
+    if (pendingTime === null || movie.readyState === 0) return;
+    movie.currentTime = Math.min(pendingTime, movie.duration);
+    pendingTime = null;
+  }
+
+  movie.addEventListener("loadedmetadata", () => {
+    // Some engines leave captions off even with a default track.
+    if (![...movie.textTracks].some(t => t.mode === "showing")) {
+      movie.querySelector("track[default]").track.mode = "showing";
+    }
+    seekWhenReady();
+  }, { once: true });
+
+  function cue(seconds, play, align = "nearest") {
+    start.hidden = true;
+    movie.controls = true;
+    pendingTime = seconds;
+    if (movie.readyState === 0) movie.load();
+    else seekWhenReady();
+    if (play) {
+      // Leave native controls available if playback needs another gesture.
+      movie.play().catch(() => {});
+      movie.focus({ preventScroll: true });
+      movie.scrollIntoView({ block: align });
+    }
+  }
+
+  start.addEventListener("click", () => cue(0, true));
+  document.querySelector(".watch-link").addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    cue(0, true, "center");
   });
+  for (const button of [...chapters, ...jumpLinks]) {
+    button.addEventListener("click", () => {
+      const at = Number(button.dataset.seek);
+      // Seek just inside a cue, avoiding two active captions on its boundary.
+      cue(at ? at + .04 : 0, true, list.contains(button) ? "nearest" : "center");
+    });
+  }
+
+  function highlight() {
+    let active = chapters[0];
+    for (const button of chapters) {
+      if (Number(button.dataset.seek) <= movie.currentTime) active = button;
+    }
+    if (active.hasAttribute("aria-current")) return;
+    for (const button of chapters) button.removeAttribute("aria-current");
+    active.setAttribute("aria-current", "step");
+  }
+  highlight();
+  movie.addEventListener("timeupdate", highlight);
+  movie.addEventListener("error", () => {
+    start.hidden = true;
+    list.hidden = true;
+    for (const jump of jumpLinks) jump.hidden = true;
+    document.querySelector(".transcript").open = true;
+  });
+
+  const resume = Number(query.get("t"));
+  if (Number.isFinite(resume) && resume > 0) cue(resume, false);
 }
+
+if ([...movie.querySelectorAll("source")].some(source => movie.canPlayType(source.type))) {
+  enableChapters();
+}
+
+const language = document.querySelector("[data-language]");
+language.addEventListener("click", () => {
+  const target = new URL(language.href);
+  target.hash = location.hash;
+  target.search = "";
+  if (tools.dataset.choice !== "etcd") target.searchParams.set("tool", tools.dataset.choice);
+  if (installer.dataset.choice !== "vfox") target.searchParams.set("manager", installer.dataset.choice);
+  const position = pendingTime ?? movie.currentTime;
+  if (position > 0 && !movie.ended) {
+    target.searchParams.set("t", position.toFixed(2));
+    if (!target.hash) target.hash = "tour";
+  }
+  language.href = target.href;
+});

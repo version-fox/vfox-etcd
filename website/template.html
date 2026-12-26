@@ -36,11 +36,12 @@
 <body data-copy="{{copy_data}}">
 <a class="skip-link" href="#main">{{skip}}</a>
 <header class="site-header shell">
-  <a class="brand" href="./" aria-label="{{plugin_title}}">
-    <img class="brand-mark" src="{{asset_prefix}}assets/logo.svg" alt="{{product}}">
+  <a class="brand" href="./">
+    <img class="brand-mark" src="{{asset_prefix}}assets/logo.svg" alt="">
     <span>{{plugin_title}}<span class="brand-caption">{{brand_caption}}</span></span>
   </a>
   <nav aria-label="{{nav_guide}}">
+    <a href="#tour">{{nav_tour}}</a>
     <a href="#install">{{nav_install}}</a>
     <a href="#guide">{{nav_guide}}</a>
     <a href="#faq">{{nav_faq}}</a>
@@ -53,33 +54,61 @@
 <main id="main">
   <section class="hero shell" aria-labelledby="hero-heading">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{{kicker}}</div>
+      <a class="eyebrow" href="{{repo_url}}/releases" aria-label="vfox-etcd v{{version}} · {{hero_release}}">
+        <span class="status-dot" aria-hidden="true"></span>vfox-etcd <b>v{{version}}</b> <span aria-hidden="true">↗</span>
+      </a>
       <h1 id="hero-heading">{{hero_line1}}<br><em>{{hero_line2}}</em></h1>
       <p class="hero-description">{{hero_description}}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href="#install">{{hero_cta}} <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="{{repo_url}}/releases">{{hero_release}} <span aria-hidden="true">→</span></a>
+        <a class="button button-primary" href="#install">{{hero_cta}} <span aria-hidden="true">↓</span></a>
+        <a class="watch-link" href="#tour"><span class="play-mark" aria-hidden="true"></span>{{watch}} <span>{{duration}}</span></a>
       </div>
       <p class="compat">{{compat}}</p>
     </div>
-    <div class="hero-visual">
-      <div class="visual-topline"><span>{{visual_category}}</span><span class="release-pill">v{{version}}</span></div>
-      <div class="logo-scene">
-        <a class="official-logo" href="{{official_url}}" aria-label="{{official_name}}"><img src="{{asset_prefix}}assets/logo.svg" alt="{{product}}"></a>
-        <span class="coordinate coordinate-one">01 / {{product}}</span><span class="coordinate coordinate-two">{{example_version}}</span>
-      </div>
-      <div class="visual-caption">{{visual_label}}</div>
-      <div class="hero-terminal" role="region" aria-label="{{terminal_label}}">
-        <div class="terminal-chrome"><span class="terminal-dots" aria-hidden="true">● ● ●</span><span>~/my-project</span><span>bash</span></div>
-        <pre><code>{{terminal_code}}</code></pre>
-      </div>
+
+    <div class="tool-picker">
+      <div class="tool-tabs" data-tab-list aria-label="{{tool_label}}"><!-- tools --></div>
+      <svg class="routes" viewBox="0 0 600 60" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M100 0 C100 46 300 12 300 60"/>
+        <path d="M300 0 V60"/>
+        <path d="M500 0 C500 46 300 12 300 60"/>
+      </svg>
+      <div class="tool-screen"><!-- previews --></div>
     </div>
   </section>
-  <div class="platform-strip shell"><span>Linux</span><span class="strip-cross" aria-hidden="true">+</span><span>macOS</span><span class="strip-cross" aria-hidden="true">+</span><span>Windows</span><span class="strip-divider" aria-hidden="true"></span><span>vfox</span><span class="strip-cross" aria-hidden="true">/</span><span>mise</span></div>
-  <section class="features shell" aria-label="{{nav_guide}}">
-    <article><span class="feature-number">[ 01 ]</span><h2>{{feature1_title}}</h2><p>{{feature1_text}}</p></article>
-    <article><span class="feature-number">[ 02 ]</span><h2>{{feature2_title}}</h2><p>{{feature2_text}}</p></article>
-    <article><span class="feature-number">[ 03 ]</span><h2>{{feature3_title}}</h2><p>{{feature3_text}}</p></article>
+
+  <section class="tour" id="tour" aria-labelledby="tour-heading">
+    <div class="shell">
+      <div class="section-heading">
+        <p class="eyebrow">{{tour_eyebrow}} · {{duration}} · {{tour_format}}</p>
+        <h2 id="tour-heading">{{feature1_title}}</h2>
+        <p>{{feature1_text}} {{tour_note}}</p>
+      </div>
+      <div class="screening">
+        <div class="film">
+          <video controls playsinline preload="none" width="1280" height="720"
+                 aria-label="{{video_label}}" poster="{{asset_prefix}}assets/tour.webp">
+            <source src="{{asset_prefix}}assets/tour.mp4" type='video/mp4; codecs="avc1.64001f"'>
+            <source src="{{asset_prefix}}assets/tour.webm" type='video/webm; codecs="vp9"'>
+            <track kind="captions" default src="{{asset_prefix}}assets/tour-{{locale}}.vtt" srclang="{{lang}}" label="{{caption_name}}">
+            <track kind="captions" src="{{asset_prefix}}assets/tour-{{other_locale}}.vtt" srclang="{{language_lang}}" label="{{language_name}}">
+          </video>
+          <button class="play" type="button" hidden aria-label="{{play}} · {{video_label}}">
+            <span class="play-badge"><span class="play-mark" aria-hidden="true"></span>{{play}}</span>
+          </button>
+        </div>
+        <ol class="chapters" aria-label="{{chapters}}" hidden><!-- chapters --></ol>
+      </div>
+      <div class="film-links">
+        <a href="{{asset_prefix}}assets/tour.mp4" download>{{download}} MP4 <span aria-hidden="true">↓</span></a>
+        <a href="{{asset_prefix}}assets/tour.webm" download>WebM <span aria-hidden="true">↓</span></a>
+        <a href="{{asset_prefix}}assets/tour-{{locale}}.vtt" download>{{caption_name}} VTT <span aria-hidden="true">↓</span></a>
+      </div>
+      <details class="transcript">
+        <summary>{{transcript}}<span aria-hidden="true">+</span></summary>
+        <ol><!-- transcript --></ol>
+      </details>
+    </div>
   </section>
   <section class="section shell" id="install" aria-labelledby="install-heading">
     <div class="section-heading"><p class="eyebrow">{{install_eyebrow}}</p><h2 id="install-heading">{{install_title}}</h2><p>{{install_description}}</p></div>
@@ -91,16 +120,19 @@
         <div class="dependency"><h4>Windows</h4><p>{{windows_deps}}</p><a class="text-link" href="{{official_url}}">{{product}} <span aria-hidden="true">↗</span></a></div>
       </aside>
       <div class="install-commands">
-        <div class="manager-tabs" aria-label="{{manager_label}}">
+        <div class="manager-tabs" data-tab-list aria-label="{{manager_label}}">
           <button type="button" data-tab="vfox" id="tab-vfox" aria-controls="panel-vfox">vfox</button>
           <button type="button" data-tab="mise" id="tab-mise" aria-controls="panel-mise">mise</button>
         </div>
         <section id="panel-vfox" data-panel="vfox" aria-labelledby="tab-vfox">
+          <h3 class="manager-name">vfox</h3>
           <div class="command-block"><div class="command-title"><span><b>01</b> {{step_add}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{vfox_add_code}}</code></pre></div>
           <div class="command-block"><div class="command-title"><span><b>02</b> {{step_install}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{vfox_install_code}}</code></pre></div>
           <div class="command-block"><div class="command-title"><span><b>03</b> {{step_run}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{vfox_run_code}}</code></pre></div>
         </section>
         <section id="panel-mise" data-panel="mise" aria-labelledby="tab-mise">
+          <h3 class="manager-name">mise</h3>
+          <p class="backend">{{feature3_text}}</p>
           <div class="command-block"><div class="command-title"><span><b>01</b> {{step_mise_add}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{mise_prepare_code}}</code></pre></div>
           <div class="command-block"><div class="command-title"><span><b>02</b> {{step_mise_install}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{mise_install_code}}</code></pre></div>
           <div class="command-block"><div class="command-title"><span><b>03</b> {{step_mise_run}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{mise_run_code}}</code></pre></div>
@@ -111,10 +143,10 @@
   <section class="section shell" id="guide" aria-labelledby="guide-heading">
     <div class="section-heading"><p class="eyebrow">{{guide_eyebrow}}</p><h2 id="guide-heading">{{guide_title}}</h2></div>
     <div class="guide-grid">
-      <article class="guide-card"><span class="card-icon" aria-hidden="true">⌘</span><h3>{{guide_project_title}}</h3><p>{{guide_project_text}}</p><div class="command-block"><div class="command-title"><span>Bash</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{project_code}}</code></pre></div></article>
-      <article class="guide-card"><span class="card-icon" aria-hidden="true">↗</span><h3>{{guide_tools_title}}</h3><p>{{guide_tools_text}}</p><div class="command-block"><div class="command-title"><span>Bash</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{extra_code}}</code></pre></div></article>
+      <article class="guide-card"><h3>{{guide_project_title}}</h3><p>{{guide_project_text}}</p><div class="command-block"><div class="command-title"><span>Bash</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{project_code}}</code></pre></div></article>
+      <article class="guide-card"><h3>{{guide_tools_title}}</h3><p>{{guide_tools_text}}</p><div class="command-block"><div class="command-title"><span>Bash</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{extra_code}}</code></pre></div></article>
     </div>
-    <article class="wide-card"><div><span class="eyebrow">{{guide3_label}}</span><h3>{{guide3_title}}</h3><p>{{guide3_text}}</p><p class="supported-versions">{{guide3_detail}}</p></div><div><div class="command-block"><div class="command-title"><span>{{special_shell}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{special_code}}</code></pre></div><p class="integrity-note">{{guide3_note}}</p></div></article>
+    <article class="wide-card"><div><span class="eyebrow">{{guide3_label}}</span><h3>{{guide3_title}}</h3><p>{{feature2_text}} {{guide3_text}}</p><p class="supported-versions">{{guide3_detail}}</p></div><div><div class="command-block"><div class="command-title"><span>{{special_shell}}</span><button type="button" class="copy-button" aria-label="{{copy_label}}">{{copy}}</button></div><pre><code>{{special_code}}</code></pre></div><p class="integrity-note">{{guide3_note}}</p></div></article>
   </section>
   <section class="section shell faq-layout" id="faq" aria-labelledby="faq-heading">
     <div class="section-heading"><p class="eyebrow">{{faq_eyebrow}}</p><h2 id="faq-heading">{{faq_title}}</h2></div>
