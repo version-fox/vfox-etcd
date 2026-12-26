@@ -4,7 +4,7 @@
 
 ## Preview and test
 
-Run these commands from the repository root. Use Python 3.10+, Node.js 24 with npm, FFmpeg with libx264, libvpx-vp9 and `cues_to_front` support, and the DejaVu Sans and DejaVu Sans Mono fonts (or Helvetica Neue and Menlo on macOS). On Ubuntu 24.04, install `ffmpeg` and `fonts-dejavu-core`.
+Run these commands from the repository root. Use Python 3.10+, Node.js 24 with npm, ffprobe, FFmpeg with libx264, libvpx-vp9, AAC, libopus and `cues_to_front` support, and the DejaVu Sans and DejaVu Sans Mono fonts (or Helvetica Neue and Menlo on macOS). On Ubuntu 24.04, install `ffmpeg` and `fonts-dejavu-core`.
 
 ```sh
 npm ci --prefix website --ignore-scripts --no-audit --no-fund
@@ -30,10 +30,18 @@ At 568 × 320 and 844 × 390, open each language at `#tour`. Tap Play, then jump
 
 ## Regenerate the film and artwork
 
-The silent 42-second walkthrough uses Bash on macOS with vfox 1.1.1 and the 3.5.5 release archive. It checks versions without starting etcd. Output is abridged. The previews pin the version in each command, while the film uses the project selection from `vfox use -p`. The final three chapters must match the previews in server, client and utility order.
+The 42-second walkthrough uses Bash on macOS with vfox 1.1.1 and the 3.5.5 release archive. It checks versions without starting etcd. Output is abridged. The previews pin the version in each command, while the film uses the project selection from `vfox use -p`. The final three chapters must match the previews in server, client and utility order.
 
 For a version change, verify every command in a clean project. Update `tour.json`, the corresponding `site.json` examples and both translations. Record start times in whole seconds from zero. Edit `tool-art.js` for the glass controls and `render-tour.js` for the animation.
 
-Commit the source files and the npm lockfile when dependencies change. Pages generates `tour.mp4`, `tour.webm`, `tour.webp` and `tools.webp` under `website/assets/` before running the tests. Git ignores these outputs. Run `node website/render-tour.js` again after changing the film or artwork. Caption-only edits need just the Python build once the media exists. H.264 MP4 and VP9 WebM cover different browser codecs. The builder checks each film's embedded timeline digest before generating both WebVTT tracks. Inspect the last frame of each chapter for clipping and verify both formats can seek.
+Commit the source files and the npm lockfile when dependencies change. Pages generates `tour.mp4`, `tour.webm`, `tour.webp` and `tools.webp` under `website/assets/` before running the tests. Git ignores these outputs. Run `node website/render-tour.js` again after changing the film, music or artwork. Caption-only edits need just the Python build once the media exists. H.264 MP4 and VP9 WebM cover different browser codecs. The builder checks each film's embedded timeline and music digests before generating both WebVTT tracks. Inspect the last frame of each chapter for clipping and verify both formats can seek.
 
 The Pages workflow tests and builds pull requests, deploys main, and refreshes from trusted main after successful plugin publication, including tag releases.
+
+## Optional background music
+
+The etcd demo starts paused and muted. Toggle **Music** or **音乐** to hear the instrumental track. The switch follows the native volume controls. Both downloads include the music. The captions and transcript cover every step with the sound off.
+
+Edit the two-bar theme and chord voicings in `website/music.js`. The renderer fits the score to `tour.json`, cues the chapter changes and fades out before the last frame. Run `node website/render-tour.js` again after an edit. The local build needs no music service or audio download. Keep generated media out of Git.
+
+Before publishing, check that the music stays on across a chapter jump and that muting the player updates the switch. The tests check for stereo AAC in MP4, stereo Opus in WebM and audible music in every chapter.
