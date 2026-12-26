@@ -244,12 +244,14 @@ function etcd_utils.file_exists(path)
     return true
 end
 
---- Returns the version printed by `etcd --version`, or nil when the output has none. Release 0.3.0 prints only its
---- tag, such as v0.3.0, and no "etcd Version:" line.
+--- Older binaries print "etcd version 2.0.10" or just a tag such as v0.3.0.
 --- @param output string
 --- @return string|nil
 function etcd_utils.parse_version(output)
     local version = string.match(output, "etcd Version:%s*(%S+)")
+    if version == nil then
+        version = string.match(output, "^%s*etcd version%s+(%S+)")
+    end
     if version == nil then
         version = string.match(output, "^%s*v(%d+%.%d+%.%d+[%w%.%-]*)%s*$")
     end

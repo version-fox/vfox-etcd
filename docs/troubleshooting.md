@@ -82,9 +82,9 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 
 The build is only complete when its binary links the gofail runtime, which the plugin checks. For 3.4 and 3.5, `etcd --version` also prints `-FAILPOINTS` in its Git SHA.
 
-## etcd 3.5.12 is not installed, run `vfox install etcd@3.5.12` first
+## `etcd@3.5.12 is not installed`
 
-`vfox use` was given a version that is not installed. Install it, or use `vfox search etcd` to find one.
+`vfox use` found no matching installation. Run `vfox install etcd@3.5.12` with a full release number. Once installed, you can select it with `vfox use etcd@3.5`. On vfox 1.1.1, select a copy made with `--as mycopy` using `vfox use etcd@mycopy`.
 
 ## `vfox link --detect` does nothing or is unknown
 

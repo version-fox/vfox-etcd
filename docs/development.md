@@ -9,7 +9,7 @@ This page is for people who change the plugin. For using it, see the [README](..
 | Path | What it holds |
 | --- | --- |
 | `metadata.lua` | The plugin name, version and minimum vfox version. The release workflow sets the version. |
-| `hooks/` | One file per vfox hook: `available.lua`, `pre_install.lua`, `post_install.lua`, `env_keys.lua`, `pre_use.lua` and `detect.lua`. |
+| `hooks/` | One file per vfox hook: `available.lua`, `pre_install.lua`, `post_install.lua`, `env_keys.lua` and `detect.lua`. |
 | `lib/` | Helpers the hooks require: `etcd_utils.lua` for downloads, checksums and version strings, `pinned_checksums.lua` for the SHA-256 of old releases, and `detect_etcd.lua` for finding installations. |
 | `tests/` | `*_test.lua` files, which `vfox plugin test` runs offline, and `tests/e2e`, the Go suites that install the plugin. |
 | `assets/` | `versions.txt`, the released versions that `vfox search` shows, the script that refreshes it, and `pin_old_checksums.py`, which writes `lib/pinned_checksums.lua`. |
@@ -23,8 +23,9 @@ This page is for people who change the plugin. For using it, see the [README](..
 - `PreInstall` checks the version and that GitHub has the release, and returns the archive URL and the checksum from the release's `SHA256SUMS`. A release older than `3.4.0` may have no checksum for its archive; then the checksum is the one pinned in `lib/pinned_checksums.lua`. With `BUILD_WITH_FAILPOINT=yes` on Linux or macOS, it checks that `git`, `go` and `make` are on `PATH`, and that the Makefile at the release tag has a gofail target, and returns no archive, so the source is built. Each refusal, such as a version that is not a release, a release that GitHub does not have, a release with no archive for the platform, or a `BUILD_WITH_FAILPOINT` value other than `yes`, `no` or empty, prints its reason and returns nothing, because vfox prints a stack traceback below an error that a hook raises.
 - `PostInstall` runs the failpoint build when it is asked for, then checks that the binary links the gofail runtime.
 - `EnvKeys` puts the binaries on `PATH`. They sit in `bin/` for a linked system install, in `etcd/bin` for a source build, and at the root for an archive.
-- `PreUse` refuses a version that is not installed.
 - `Detect` scans for etcd installations for `vfox link --detect etcd`. See [link.md](link.md).
+
+vfox resolves versions itself. A `PreUse` hook that requires an exact match in `installedSdks` would block prefixes, named copies and automatic installation by `vfox exec`.
 
 ## Checks
 

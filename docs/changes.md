@@ -4,6 +4,11 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+- `vfox use` accepts an installed version prefix such as `etcd@3.5`. On vfox 1.1.1, `vfox exec` can install a missing release and copies created with `--as` can be selected or take over when the global version is uninstalled.
+- `vfox link --detect etcd` recognizes older binaries that print `etcd version 2.0.10` or `etcd version 0.4.9`.
+
 ## 0.2.6 (2026-12-25)
 
 - `vfox link --detect etcd` skips the session, project and global links created by `vfox use`, including links under `~/.version-fox` or with a separate `VFOX_HOME`. This prevents duplicate entries such as `3.5.12-path` that can break when a session is cleaned up. See [link.md](link.md).

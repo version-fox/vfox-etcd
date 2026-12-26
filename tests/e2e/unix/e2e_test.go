@@ -59,15 +59,28 @@ func TestNativeE2E(t *testing.T) {
 set -euo pipefail
 eval "$(vfox activate bash)"
 vfox install etcd@3.5.12
+vfox use -g etcd@3.5
+eval "$(vfox activate bash)"
+vfox current
 vfox use -g etcd@3.5.12
 eval "$(vfox activate bash)"
 etcd --version
 etcdctl version
 etcdutl version
 `)
+		common.RequireContains(t, output, "etcd -> 3.5.12", "vfox resolves an installed version by prefix")
 		common.RequireContains(t, output, "etcd Version: 3.5.12", "etcd")
 		common.RequireContains(t, output, "etcdctl version: 3.5.12", "etcdctl")
 		common.RequireContains(t, output, "etcdutl version: 3.5.12", "etcdutl")
+
+		missing, err := common.RunShell(repoRoot, env, `
+eval "$(vfox activate bash)"
+vfox use -g etcd@9.9.9
+`)
+		if err == nil || strings.Contains(missing, "stack traceback") {
+			t.Fatalf("expected a failed selection without a Lua traceback, got %v\n%s", err, missing)
+		}
+		common.RequireContains(t, missing, "etcd@9.9.9 is not installed", "vfox reports a missing version")
 	})
 
 	t.Run("system install detected and used", func(t *testing.T) {

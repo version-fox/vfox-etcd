@@ -64,6 +64,10 @@ assert(
 
 assert(etcd_utils.parse_version("etcd Version: 3.5.12\nGit SHA: 9e2c\nGo OS/Arch: linux/amd64\n") == "3.5.12")
 assert(etcd_utils.parse_version("etcd Version: 3.8.0-alpha.0\r\n") == "3.8.0-alpha.0")
+assert(etcd_utils.parse_version("etcd version 2.0.10\n") == "2.0.10")
+assert(etcd_utils.parse_version("etcd version 0.4.9\r\n") == "0.4.9")
+assert(etcd_utils.parse_version("etcd version unknown\n") == nil)
+assert(etcd_utils.parse_version("not etcd version 2.0.10\n") == nil)
 assert(etcd_utils.parse_version("etcd Version: banana\n") == nil)
 assert(etcd_utils.parse_version("sh: etcd: not found\n") == nil)
 -- Release 0.3.0 prints only its tag. Output with a tag and anything else is not that release.
