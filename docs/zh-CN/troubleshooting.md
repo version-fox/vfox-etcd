@@ -82,9 +82,9 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 
 只有当其二进制文件链接了 gofail 运行时（插件会检查这一点）时，构建才算完成。对于 3.4 和 3.5，`etcd --version` 还会在其 Git SHA 中输出 `-FAILPOINTS`。
 
-## etcd 3.5.12 is not installed, run `vfox install etcd@3.5.12` first
+## `etcd@3.5.12 is not installed`
 
-`vfox use` 指定的版本尚未安装。请安装该版本，或使用 `vfox search etcd` 查找一个可用的版本。
+`vfox use` 找不到匹配的安装。请用完整的版本号运行 `vfox install etcd@3.5.12`，安装后就可以用 `vfox use etcd@3.5` 选择它。在 vfox 1.1.1 中，使用 `--as mycopy` 安装的副本可以通过 `vfox use etcd@mycopy` 选择。
 
 ## `vfox link --detect` 没有作用或不被识别
 
