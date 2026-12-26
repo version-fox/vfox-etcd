@@ -36,7 +36,7 @@ vfox install etcd@3.5.12
 
 ## `etcd 0.4.9 publishes no checksum for ..., so the archive is checked against the SHA-256 pinned in this plugin.`
 
-该发布版本早于 3.4.0，其 `SHA256SUMS` 中没有该发布包的条目，或者根本没有该文件。插件会用为该发布包固定的 SHA-256 值进行核对，并在安装前打印这一行。这些固定值取自插件固定时 GitHub 提供的发布包，因此该检查能发现之后的变动，但无法发现固定时下载到的文件本身有问题。
+如果旧版本没有对应的校验值，或安装的是 3.4.15 的 macOS 或 Windows amd64 ZIP 发布包，就会看到此提示。3.4.15 的 `SHA256SUMS` 列出的是 3.4.9 的 ZIP 发布包。插件会使用固定的 SHA-256 核对实际发布包。这些固定值取自记录时 GitHub 提供的发布包，可以发现后续变动，但无法独立验证当时下载的文件。
 
 ## `etcd 3.3.13 has no Windows arm64 build that the plugin has a checksum for, see https://github.com/etcd-io/etcd/releases/tag/v3.3.13 for the archives it has`
 

@@ -36,7 +36,7 @@ The release publishes no `SHA256SUMS`, and it is 3.4.0 or later. The plugin does
 
 ## `etcd 0.4.9 publishes no checksum for ..., so the archive is checked against the SHA-256 pinned in this plugin.`
 
-The release is before 3.4.0, and its `SHA256SUMS` has no entry for the archive, or no file at all. The plugin checks the archive against the SHA-256 that it pins for it, and prints this line before the install. The pinned values were taken from the archives GitHub served when the plugin was pinned, so the check guards against a change after that, not against a bad download at that time.
+This notice appears for older releases without a matching checksum and for the macOS and Windows amd64 ZIPs of 3.4.15, whose `SHA256SUMS` lists the 3.4.9 ZIPs. The plugin checks the archive against its pinned SHA-256. The pins come from the archives that GitHub served when the hashes were recorded. They detect later changes but cannot independently verify the original download.
 
 ## `etcd 3.3.13 has no Windows arm64 build that the plugin has a checksum for, see https://github.com/etcd-io/etcd/releases/tag/v3.3.13 for the archives it has`
 
