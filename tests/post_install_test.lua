@@ -62,6 +62,20 @@ plugin:PostInstall({
 assert(#executed == 1, "one build command")
 assert(string.find(executed[1], "cd '/home/me/my sdks/etcd/v-3.5.12' && git clone", 1, true), executed[1])
 
+-- The alias controls the destination only. Both a plain name and a version-like name must build the requested tag.
+for _, alias in ipairs({ "fp", "3.5.12-failpoint" }) do
+    local path = "/home/me/.vfox/cache/etcd/v-" .. alias
+    local copy = { sdkInfo = { etcd = { path = path, version = alias, note = "3.5.12", name = "etcd" } } }
+    executed = {}
+    plugin:PostInstall(copy)
+    assert(#executed == 1, "one build command per copy")
+    assert(
+        string.find(executed[1], "cd '" .. path .. "' && git clone --depth 1 --branch v3.5.12 ", 1, true),
+        executed[1]
+    )
+    assert(checked[#checked] == path .. "/etcd/bin/etcd", checked[#checked])
+end
+
 -- A build that finishes without the gofail runtime is an error, and the message names the binary.
 has_failpoints = false
 local ok, err = pcall(function()
@@ -69,6 +83,12 @@ local ok, err = pcall(function()
 end)
 assert(not ok and string.find(tostring(err), "built without failpoints", 1, true), tostring(err))
 assert(string.find(tostring(err), "/home/me/.vfox/sdks/etcd/v-3.4.32/etcd/bin/etcd", 1, true), tostring(err))
+assert(not string.find(tostring(err), "Uninstall", 1, true), tostring(err))
+ok, err = pcall(function()
+    plugin:PostInstall({ sdkInfo = { etcd = { path = "/home/me/fp", version = "fp", note = "3.5.12" } } })
+end)
+assert(not ok and string.find(tostring(err), "etcd 3.5.12 was built without failpoints", 1, true), tostring(err))
+assert(string.find(tostring(err), "retry the install", 1, true), tostring(err))
 has_failpoints = true
 
 next_status = 2
