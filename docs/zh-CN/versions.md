@@ -26,13 +26,15 @@ vfox use -g etcd@3.5.12     # every new shell
 vfox use -p etcd@3.5.12     # the project in the current directory
 ```
 
-选择版本后，`etcd`、`etcdctl` 和 `etcdutl` 就是该版本对应的程序。请使用以下命令检查：
+选择版本后，发布包内的程序会加入 `PATH`。以上面的 3.5.12 为例，可以运行以下三条命令检查版本。
 
 ```bash
 etcd --version
 etcdctl version
 etcdutl version
 ```
+
+`etcdutl` 从 3.5 系列开始提供。3.4 请使用 `etcd --version` 和 `etcdctl version`。在 3.3 及更早版本中，如果发布包提供了客户端且使用默认的 v2 API，请运行 `etcdctl --version`。如果在 3.3 上设置了 `ETCDCTL_API=3`，则使用 `etcdctl version`。
 
 如果 `vfox use` 提示该版本未安装，请先运行 `vfox install etcd@<version>`。对于 vfox 从已有安装中链接的版本（参见 [link.md](link.md)），应使用其链接名称进行选择，例如 `etcd@3.5.12-system`。
 
