@@ -45,7 +45,13 @@ local plugin = test.load({
             return { status_code = status, body = sums, headers = {} }
         end
         if request.url == RELEASE_PAGE then
-            return { status_code = 200, body = "", headers = {} }
+            return { status_code = 200, body = '<meta name="selected-link" value="repo_releases">', headers = {} }
+        end
+        if
+            request.url == "https://github.com/etcd-io/etcd/releases/tag/v3.8.0-alpha.0"
+            or request.url == "https://github.com/etcd-io/etcd/releases/tag/v3.3.16"
+        then
+            return { status_code = 200, body = '<meta name="selected-link" value="repo_tags">', headers = {} }
         end
         return { status_code = 404, body = "", headers = {} }
     end,
@@ -91,16 +97,18 @@ assert(refused == nil, tostring(refused))
 assert(#printed == 1 and string.find(printed[1], "invalid etcd version", 1, true), table.concat(printed, "\n"))
 assert(#requests == 0, "no request for an invalid version")
 
--- A release that does not exist stops before its SHA256SUMS is downloaded, and the message names the release.
-requests = {}
-printed = {}
-refused = plugin:PreInstall({ version = "9.9.9" })
-assert(refused == nil, tostring(refused))
-assert(
-    #printed == 1 and string.find(printed[1], "there is no etcd release 9.9.9", 1, true),
-    table.concat(printed, "\n")
-)
-assert(
-    #requests == 1 and requests[1] == "https://github.com/etcd-io/etcd/releases/tag/v9.9.9",
-    table.concat(requests, " ")
-)
+-- Both a missing tag and a tag without a release stop before the checksum request, with the same refusal.
+for _, version in ipairs({ "9.9.9", "3.8.0-alpha.0", "3.3.16" }) do
+    requests = {}
+    printed = {}
+    refused = plugin:PreInstall({ version = version })
+    assert(refused == nil, tostring(refused))
+    local message = "there is no etcd release "
+        .. version
+        .. ", see https://github.com/etcd-io/etcd/releases for the releases that exist"
+    assert(#printed == 1 and printed[1] == message, table.concat(printed, "\n"))
+    assert(
+        #requests == 1 and requests[1] == "https://github.com/etcd-io/etcd/releases/tag/v" .. version,
+        table.concat(requests, " ")
+    )
+end

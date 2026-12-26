@@ -19,7 +19,7 @@ local etcd_utils = {}
 
 --- Release archives and their SHA256SUMS are published on GitHub, one directory per tag.
 etcd_utils.RELEASE_URL = "https://github.com/etcd-io/etcd/releases/download/v"
---- The page of each release on GitHub. It answers 404 for a tag that has no release.
+--- GitHub also serves this page for a tag with no release.
 etcd_utils.RELEASE_PAGE_URL = "https://github.com/etcd-io/etcd/releases/tag/v"
 --- The Makefile of each release, read at its tag. A tag does not move, so this is the Makefile that the clone gets.
 etcd_utils.MAKEFILE_URL_PREFIX = "https://raw.githubusercontent.com/etcd-io/etcd/v"
@@ -172,15 +172,13 @@ local function pinned_checksum(version, file_name)
     return pins[file_name]
 end
 
---- Returns the message that refuses version when GitHub has no release named version, or nil when it has one. The
---- release page answers 404 for a tag without a release. PreInstall reads it before any archive, checksum or clone, so
---- the message names the release rather than a file that is missing. The API is not used, because it limits anonymous
---- requests.
+--- GitHub returns 404 for a missing tag, but 200 with the Tags tab selected for a tag without a release.
+--- Check the selected tab on the page we already fetch, before looking for checksums or a Makefile.
 --- @param version string
 --- @return string|nil refusal nil when GitHub has a release named version
 function etcd_utils.release_refusal(version)
     local resp = fetch(etcd_utils.RELEASE_PAGE_URL .. version, 404)
-    if resp.status_code == 404 then
+    if resp.status_code == 404 or string.match(resp.body, '<meta%s+name="selected%-link"%s+value="repo_tags"') then
         return "there is no etcd release "
             .. version
             .. ", see https://github.com/etcd-io/etcd/releases for the releases that exist"

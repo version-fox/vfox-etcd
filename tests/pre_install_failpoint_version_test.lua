@@ -51,9 +51,11 @@ local plugin = test.load({
     http = function(request)
         table.insert(requests, request.url)
         if string.find(request.url, "/releases/tag/v", 1, true) then
-            -- 9.9.9 has no release. Every other release used here exists.
             if string.find(request.url, "/v9.9.9", 1, true) then
                 return { status_code = 404, body = "", headers = {} }
+            end
+            if string.find(request.url, "/v3.8.0-alpha.0", 1, true) then
+                return { status_code = 200, body = '<meta name="selected-link" value="repo_tags">', headers = {} }
             end
             return { status_code = 200, body = "", headers = {} }
         end
@@ -104,6 +106,14 @@ assert(#requests == 3 and requests[3] == RAW .. "3.7.4/tests/robustness/Makefile
 assert(install("9.9.9") == nil)
 assert(
     #printed == 1 and string.find(printed[1], "there is no etcd release 9.9.9", 1, true),
+    table.concat(printed, "\n")
+)
+assert(#requests == 1, table.concat(requests, " "))
+
+-- The tag exists, but its Makefile must not be read without a release.
+assert(install("3.8.0-alpha.0") == nil)
+assert(
+    #printed == 1 and string.find(printed[1], "there is no etcd release 3.8.0-alpha.0", 1, true),
     table.concat(printed, "\n")
 )
 assert(#requests == 1, table.concat(requests, " "))
