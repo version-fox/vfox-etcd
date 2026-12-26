@@ -9,7 +9,7 @@
 | 路径 | 用途 |
 | --- | --- |
 | `metadata.lua` | 插件名称、版本号以及所需的最低 vfox 版本。版本号由发布工作流设置。 |
-| `hooks/` | 每个 vfox 钩子对应一个文件：`available.lua`、`pre_install.lua`、`post_install.lua`、`env_keys.lua`、`pre_use.lua` 和 `detect.lua`。 |
+| `hooks/` | 每个 vfox 钩子对应一个文件：`available.lua`、`pre_install.lua`、`post_install.lua`、`env_keys.lua` 和 `detect.lua`。 |
 | `lib/` | 钩子所需的辅助模块：`etcd_utils.lua` 负责下载、checksum 和版本字符串，`pinned_checksums.lua` 保存旧版本的 SHA-256，`detect_etcd.lua` 负责查找已有的安装。 |
 | `tests/` | `*_test.lua` 文件（由 `vfox plugin test` 离线运行），以及 `tests/e2e`，即安装插件的 Go 测试套件。 |
 | `assets/` | `versions.txt`（即 `vfox search` 显示的已发布版本）、刷新该文件的脚本，以及写入 `lib/pinned_checksums.lua` 的 `pin_old_checksums.py`。 |
@@ -23,8 +23,9 @@
 - `PreInstall` 检查版本以及 GitHub 上是否存在该发布版本，并从发布版本的 `SHA256SUMS` 中返回发布包的 URL 和 checksum。早于 `3.4.0` 的发布版本可能没有该发布包的 checksum，此时会改用为该发布包固定的 SHA-256 值进行核对。在 Linux 或 macOS 上设置 `BUILD_WITH_FAILPOINT=yes` 时，它会检查 `git`、`go` 和 `make` 是否位于 `PATH` 中，并检查该发布版本标签处的 Makefile 是否有 gofail 目标，然后不返回发布包，因此会改为从源码构建。遇到拒绝安装的情况（例如版本不是发布版本、GitHub 上没有该发布版本、发布版本没有适用于该平台的发布包，或 `BUILD_WITH_FAILPOINT` 的值既不是 `yes`、`no` 也不是空）时，`PreInstall` 会打印原因并不返回任何结果，因为 vfox 会为钩子抛出的错误附上堆栈回溯。
 - `PostInstall` 在被要求时运行 failpoint 构建，然后检查二进制文件是否链接了 gofail 运行时。
 - `EnvKeys` 把可执行文件放入 `PATH`。链接的系统安装位于 `bin/` 中，源码构建位于 `etcd/bin` 中，发布包则位于根目录。
-- `PreUse` 拒绝使用未安装的版本。
 - `Detect` 为 `vfox link --detect etcd` 扫描 etcd 的安装。参见 [link.md](link.md)。
+
+版本由 vfox 自行解析。如果 `PreUse` 钩子要求在 `installedSdks` 中精确匹配版本，就会导致版本前缀、命名副本及 `vfox exec` 自动安装失效。
 
 ## 检查
 
