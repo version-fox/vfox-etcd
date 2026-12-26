@@ -14,10 +14,10 @@
 """Exercise the built page in Chrome without touching the system clipboard."""
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / "_site"
 PROBE = """
@@ -72,9 +72,17 @@ def check():
             source = page.read_text(encoding="utf-8")
             page.write_text(source.replace("</body>", PROBE + "</body>"), encoding="utf-8")
             dom = subprocess.check_output(
-                [chrome, "--headless", "--disable-background-networking", "--no-first-run",
-                 f"--user-data-dir={tmp}/profile", "--dump-dom", page.as_uri()],
-                text=True, timeout=40,
+                [
+                    chrome,
+                    "--headless",
+                    "--disable-background-networking",
+                    "--no-first-run",
+                    f"--user-data-dir={tmp}/profile",
+                    "--dump-dom",
+                    page.as_uri(),
+                ],
+                text=True,
+                timeout=40,
             )
             title = dom.partition("<title>")[2].partition("</title>")[0]
             if title != "copy checks passed":
