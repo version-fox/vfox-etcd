@@ -289,9 +289,9 @@ end
 --- Returns the shell command that builds etcd with failpoints in path. The clone is the release tag of
 --- version, so the build matches the version that vfox reports, and not the default branch.
 ---
---- gofail has to be on PATH before the make targets run, because they look for it there. `go install`
---- puts gofail in GOBIN, or else in the first GOPATH entry, so the command adds that directory to PATH
---- first. Some lines have a `gofail-enable` target, which enables the failpoints itself: 3.4 has it in the root
+--- The 3.6 and 3.7 makefiles run $(GOPATH)/bin/gofail directly. Use one GOPATH entry and point GOBIN and PATH at
+--- its bin directory for the build, so `go install` and older makefiles using PATH find the same executable.
+--- Some lines have a `gofail-enable` target, which enables the failpoints itself: 3.4 has it in the root
 --- Makefile, 3.6 in the makefile that the root Makefile includes. Others, such as 3.5, have none, so the command
 --- installs gofail and lets the build enable the failpoints. `make -q` finds the target wherever it is defined: it
 --- exits 2 when there is no such target, and 0 or 1 when there is. For 3.4 and 3.5 the build also needs
@@ -311,7 +311,8 @@ function etcd_utils.failpoint_build_command(path, version)
         .. etcd_utils.REPOSITORY_URL
         .. " etcd"
         .. " && cd etcd"
-        .. ' && export PATH="$(go env GOBIN | grep . || echo "$(go env GOPATH | cut -d: -f1)/bin"):$PATH"'
+        .. ' && GOPATH="$(go env GOPATH)" && GOPATH="${GOPATH%%:*}" && [ -n "$GOPATH" ]'
+        .. ' && export GOPATH GOBIN="$GOPATH/bin" PATH="$GOPATH/bin:$PATH"'
         .. " && if make -q gofail-enable >/dev/null 2>&1 || [ $? -eq 1 ]; then make gofail-enable; else make install-gofail; fi"
         .. " && FAILPOINTS=true make build"
 end
