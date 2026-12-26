@@ -13,7 +13,7 @@
 
 [中文](README_CN.md) | [English](README.md)
 
-这是一个用于 [vfox](https://vfox.dev/) 的 [etcd](https://etcd.io/) 插件。它可以并存安装多个 etcd 版本并在它们之间切换，并在 Linux、macOS 和 Windows 上把 `etcd`、`etcdctl` 和 `etcdutl` 放入 `PATH`。它还可以构建带有 [failpoint](docs/zh-CN/failpoint.md) 的 etcd 以用于混沌测试，并能通过 [`vfox link --detect etcd`](docs/zh-CN/link.md) 接管机器上已经安装的 etcd。
+这是一个用于 [vfox](https://vfox.dev/) 的 [etcd](https://etcd.io/) 插件，支持在 Linux、macOS 和 Windows 上并存安装和切换多个 etcd 版本。选定版本后，插件会将 `etcd` 和发布包内的工具加入 `PATH`。工具包括随包提供的 `etcdctl`，以及从 3.5 系列开始提供的 `etcdutl`。插件还可以构建带有 [failpoint](docs/zh-CN/failpoint.md) 的 etcd 用于混沌测试，并能通过 [`vfox link --detect etcd`](docs/zh-CN/link.md) 接管机器上已经安装的 etcd。
 
 ## 安装
 

@@ -13,7 +13,7 @@
 
 [中文](README_CN.md) | [English](README.md)
 
-An [etcd](https://etcd.io/) plugin for [vfox](https://vfox.dev/). It installs several etcd versions side by side and switches between them, with `etcd`, `etcdctl` and `etcdutl` on the `PATH`, on Linux, macOS and Windows. It can also build etcd with [failpoints](docs/failpoint.md) for chaos testing, and adopt an etcd that is already on the machine with [`vfox link --detect etcd`](docs/link.md).
+An [etcd](https://etcd.io/) plugin for [vfox](https://vfox.dev/). Install and switch between etcd releases on Linux, macOS and Windows. Selecting a release puts `etcd` and its bundled tools on `PATH`. These include `etcdctl` where available and `etcdutl` from the 3.5 series onward. The plugin can also build etcd with [failpoints](docs/failpoint.md) for chaos testing and adopt an existing installation with [`vfox link --detect etcd`](docs/link.md).
 
 ## Install
 
