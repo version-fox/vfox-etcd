@@ -107,7 +107,7 @@ assert(
     "a non-release must not reach the shell"
 )
 
--- Releases before CHECKSUMS_FROM are the ones whose archives are pinned; 3.4.0 and later must publish a checksum.
+-- Releases before CHECKSUMS_FROM may lack SHA256SUMS altogether.
 for _, version in ipairs({ "0.2.0-rc4", "2.3.8", "3.2.30", "3.3.13", "3.4.0-rc.1" }) do
     assert(etcd_utils.is_before_checksums(version), "should be before 3.4.0: " .. version)
 end
