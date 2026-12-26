@@ -165,6 +165,14 @@ h1 em { color: var(--accent); font-style: normal; }
 /* On narrow players, native controls push captions over the last terminal rows.
    Check the enhanced chapter list too, since the static poster has controls. */
 .film { container-type: inline-size; }
+/* Keep the frame, the 80px caption allowance and the page's scroll inset
+   together in short landscape windows. Size the poster the same way. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .film {
+    width: min(100%, max(256px, (100svh - 112px) * 16 / 9));
+    margin-inline: auto;
+  }
+}
 @container (max-width: 900px) {
   .screening:has(.chapters:not([hidden])) .film video[controls]:not(:fullscreen) {
     --control-space: clamp(0px, 135px - 15cqw, 80px);

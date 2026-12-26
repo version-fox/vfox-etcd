@@ -20,6 +20,8 @@ Headless Chrome checks both routes in a temporary copy. It exercises delayed cli
 
 Open [Chinese](http://127.0.0.1:8080/) and [English](http://127.0.0.1:8080/en/). Try each tool with arrow keys, copy its version check and jump to the matching chapter. Switch the page language while paused and check that the time, tool and installer are retained. Check the alternate captions in the native player. With scripts disabled, the three examples, both installer guides, video, transcript, downloads and FAQ remain available.
 
+At 568 × 320 and 844 × 390, open each language at `#tour`. Tap Play, then jump to 00:21 to check the server version. After each tap, check that the full picture, captions and seek bar fit without scrolling by hand.
+
 ## Edit the guide
 
 - The three glass controls represent the server, client and offline utility in a single release. The active line connects a tool to its version command. Keep its name and the output visible together. Use the same symbols in the video, retain visible keyboard focus and disable transitions for reduced motion.
