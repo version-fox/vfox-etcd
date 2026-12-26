@@ -75,11 +75,14 @@ CI 会运行这些检查，拉取请求必须全部通过。请运行与你所�
 
 ## 网站
 
-站点首页仅使用标准库构建：
+首次预览需要先生成视频和图片。[网站说明](../../website/README.md) 列出了 Node.js、FFmpeg 和字体依赖。后续只改翻译时可以直接运行 Python 构建。
 
-```bash
-python3 website/build.py --output /tmp/vfox-etcd-site
-python3 -m http.server 8080 --directory /tmp/vfox-etcd-site
+```sh
+npm ci --prefix website --ignore-scripts --no-audit --no-fund
+node website/render-tour.js
+python3 -I -m unittest discover -s website
+python3 website/build.py
+npx --yes http-server@14.1.1 _site -a 127.0.0.1 -p 8080 -c-1
 ```
 
 部署说明参见 [website/README.md](../../website/README.md)。

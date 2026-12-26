@@ -4,9 +4,11 @@
 
 ## Preview and test
 
-Use Python 3.10 or newer from the repository root. The Pages build uses only the standard library. For local playback, use a server that handles byte ranges so seeking works in every browser.
+Run these commands from the repository root. Use Python 3.10+, Node.js 24 with npm, FFmpeg with libx264, libvpx-vp9 and `cues_to_front` support, and the DejaVu Sans and DejaVu Sans Mono fonts (or Helvetica Neue and Menlo on macOS). On Ubuntu 24.04, install `ffmpeg` and `fonts-dejavu-core`.
 
 ```sh
+npm ci --prefix website --ignore-scripts --no-audit --no-fund
+node website/render-tour.js
 python3 -I -m unittest discover -s website
 python3 website/build.py
 npx --yes http-server@14.1.1 _site -a 127.0.0.1 -p 8080 -c-1
@@ -28,15 +30,8 @@ Open [Chinese](http://127.0.0.1:8080/) and [English](http://127.0.0.1:8080/en/).
 
 The silent 42-second walkthrough uses Bash on macOS with vfox 1.1.1 and the 3.5.5 release archive. It checks versions without starting etcd. Output is abridged. The previews pin the version in each command, while the film uses the project selection from `vfox use -p`. The final three chapters must match the previews in server, client and utility order.
 
-For a version change, verify every command in a clean project. Update `tour.json`, the corresponding `site.json` examples and both translations. Record start times in whole seconds from zero. Edit `tool-art.js` for the glass controls and `render-tour.js` for the animation. To re-encode, use Node.js 22+, FFmpeg with libx264 and libvpx-vp9, and Menlo or DejaVu Sans Mono fonts.
+For a version change, verify every command in a clean project. Update `tour.json`, the corresponding `site.json` examples and both translations. Record start times in whole seconds from zero. Edit `tool-art.js` for the glass controls and `render-tour.js` for the animation.
 
-```sh
-npm install --prefix .tour-tools --no-save --no-package-lock @napi-rs/canvas@0.1.80
-NODE_PATH="$PWD/.tour-tools/node_modules" node website/render-tour.js
-python3 -I -m unittest discover -s website
-python3 website/build.py
-```
-
-Commit the renderer inputs and `assets/{tools.webp,tour.webp,tour.mp4,tour.webm}` together. H.264 MP4 and VP9 WebM cover different browser codecs. The builder checks each film's embedded timeline digest before generating both WebVTT tracks. Inspect the last frame of each chapter for clipping and verify both formats can seek.
+Commit the source files and the npm lockfile when dependencies change. Pages generates `tour.mp4`, `tour.webm`, `tour.webp` and `tools.webp` under `website/assets/` before running the tests. Git ignores these outputs. Run `node website/render-tour.js` again after changing the film or artwork. Caption-only edits need just the Python build once the media exists. H.264 MP4 and VP9 WebM cover different browser codecs. The builder checks each film's embedded timeline digest before generating both WebVTT tracks. Inspect the last frame of each chapter for clipping and verify both formats can seek.
 
 The Pages workflow tests and builds pull requests, deploys main, and refreshes from trusted main after successful plugin publication, including tag releases.
