@@ -114,6 +114,8 @@ See [docs/failpoint.md](docs/failpoint.md) for what the build does and what it n
 
 [中文](https://version-fox.github.io/vfox-etcd/) · [English](https://version-fox.github.io/vfox-etcd/en/)
 
+[Watch the 42-second walkthrough](https://version-fox.github.io/vfox-etcd/en/#tour) to install etcd 3.5.5, pin it to a project and check all three tools without starting a server. Each chapter includes the commands and selected output.
+
 The bilingual site is maintained under `website/`. See [website/README.md](website/README.md) for local build and deployment instructions.
 
 ## Releasing this plugin

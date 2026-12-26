@@ -15,3 +15,6 @@
 .tool-versions
 _site/
 __pycache__/
+
+.tour-tools/
+website/tour.partial.*
