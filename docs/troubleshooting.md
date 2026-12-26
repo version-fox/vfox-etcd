@@ -62,21 +62,19 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 
 The failpoint build clones etcd, then runs Go and GNU Make, and one of those programs is not on `PATH` when `vfox install` runs. The install stops before anything is cloned. Install the missing program, or put the directory that holds it on `PATH`, and install again.
 
-## `etcd 3.6.0 was built without failpoints: ... does not link the gofail runtime. Uninstall the version and install it again.`
+## `etcd 3.6.0 was built without failpoints: ... does not link the gofail runtime. Check the build output and retry the install.`
 
-The build finished, but its binary has no gofail runtime, so the plugin refuses the install rather than report a build with failpoints that has none. Remove the version, and install it again:
+The build finished without the gofail runtime, so the plugin rejected it. Check the output of the gofail step and retry the install.
 
 ```bash
-vfox uninstall etcd@3.6.0
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.6.0
 ```
 
 ## `etcd build with failpoint failed, check the output above for details.`
 
-The output above the message shows the command that failed. The usual causes are a missing Git, Go or GNU Make, or a Go version that the etcd release does not accept. A failed build can leave a partial clone behind, so remove the version before you try again:
+Find the command that failed in the build output. Check that Git, Go and GNU Make are available and that the Go version meets the release's requirements. vfox 1.1.1 removes the failed installation. Once you fix the cause, run the command again.
 
 ```bash
-vfox uninstall etcd@3.5.12
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 ```
 
