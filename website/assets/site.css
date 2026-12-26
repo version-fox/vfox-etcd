@@ -90,8 +90,8 @@ h1 em { color: var(--accent); font-style: normal; }
 .compat { margin-top: 22px; font-size: 13px; }
 
 /* Three selectors converge on the command for the chosen tool. */
-.tool-picker { min-width: 0; --signal: #1260db; }
-.tool-picker[data-choice="etcdctl"] { --signal: #007578; }
+.tool-picker { min-width: 0; --signal: #1054bd; }
+.tool-picker[data-choice="etcdctl"] { --signal: #006366; }
 .tool-picker[data-choice="etcdutl"] { --signal: #5240c4; }
 .tool-tabs, .routes, .manager-tabs, .copy-button { display: none; }
 .enhanced .tool-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -162,7 +162,7 @@ h1 em { color: var(--accent); font-style: normal; }
   border-radius: 16px; box-shadow: 0 25px 52px -24px #0009, 0 0 0 1px #87b4e459;
 }
 .film video { display: block; width: 100%; height: auto; border-radius: inherit; background: #031122; }
-.play { position: absolute; inset: 0; display: flex; align-items: end; padding: 4% 6%; border-radius: inherit; }
+.play { position: absolute; inset: 0; display: flex; align-items: end; justify-content: flex-end; padding: 2% 4%; border-radius: inherit; }
 .play-badge {
   display: flex; align-items: center; gap: 11px;
   padding: 9px 20px 9px 12px; min-height: 44px; border-radius: 28px; background: #f2fbff; color: var(--deck);
@@ -330,6 +330,12 @@ details[open] > summary span { transform: rotate(45deg); }
   .command-title { font-size: 13px; padding-left: 14px; }
   .wide-card { padding: 20px 15px; }
 }
+@media (max-width: 420px) {
+  /* Keep the badge below the tool labels. The whole poster remains clickable. */
+  .play-badge { min-height: 32px; gap: 6px; padding: 4px 10px 4px 7px; }
+  .play .play-mark { width: 22px; height: 22px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
