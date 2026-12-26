@@ -8,6 +8,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 - `vfox use` accepts an installed version prefix such as `etcd@3.5`. On vfox 1.1.1, `vfox exec` can install a missing release and copies created with `--as` can be selected or take over when the global version is uninstalled.
 - `vfox link --detect etcd` recognizes older binaries that print `etcd version 2.0.10` or `etcd version 0.4.9`.
+- The [version guide](versions.md) now explains when to use `etcdctl --version` and which releases include `etcdutl`.
 
 ## 0.2.6 (2026-12-25)
 
