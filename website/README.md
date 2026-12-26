@@ -12,7 +12,9 @@ python3 website/build.py
 npx --yes http-server@14.1.1 _site -a 127.0.0.1 -p 8080 -c-1
 ```
 
-Run `python3 website/check_browser.py` after building to exercise clipboard feedback and chapter navigation in headless Chrome. The first play should start without a seek. After selecting a later chapter, selecting the first chapter should return to zero. Set `CHROME_BIN` to the browser executable if it is not available as `google-chrome`. The check uses a temporary copy of both routes and leaves the system clipboard untouched.
+Run `python3 website/check_browser.py` after building. Set `CHROME_BIN` to the browser executable if it is not available as `google-chrome`. On Windows, use `python website/check_browser.py` with the default code page.
+
+Headless Chrome checks both routes in a temporary copy. It exercises delayed clipboard responses across two buttons and the 2.4-second feedback timers without writing to the system clipboard. First play must start without a seek, and selecting the first chapter after a later one must return to zero. A local HTTP server returns 404 for the MP4 to check the WebM fallback, then for both formats to check that the transcript opens.
 
 Open [Chinese](http://127.0.0.1:8080/) and [English](http://127.0.0.1:8080/en/). Try each tool with arrow keys, copy its version check and jump to the matching chapter. Switch the page language while paused and check that the time, tool and installer are retained. Check the alternate captions in the native player. With scripts disabled, the three examples, both installer guides, video, transcript, downloads and FAQ remain available.
 
