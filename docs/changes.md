@@ -6,6 +6,8 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
+- An etcd tag without a GitHub release, such as `3.8.0-alpha.0` or `3.3.16`, now stops installation with a missing-release message before any checksum request or source build.
+- etcd 3.4.15 installs on macOS and Windows amd64 using the plugin's pinned checksums for the two ZIPs omitted from `SHA256SUMS`.
 - `vfox use` accepts an installed version prefix such as `etcd@3.5`. On vfox 1.1.1, `vfox exec` can install a missing release and copies created with `--as` can be selected or take over when the global version is uninstalled.
 - `vfox link --detect etcd` recognizes older binaries that print `etcd version 2.0.10` or `etcd version 0.4.9`.
 
