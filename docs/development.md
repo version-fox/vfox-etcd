@@ -102,6 +102,8 @@ cd assets && python3 -m pip install requests packaging && python3 get_all_etcd_v
 
 ## Pinned checksums
 
+The 3.4.15 `SHA256SUMS` lists 3.4.9 ZIPs for macOS and Windows amd64. The generator also includes 3.4.15 so that it preserves the hashes of the actual 3.4.15 ZIPs. If upstream corrects the entries, the published checksums take precedence.
+
 Releases before `3.4.0` mostly publish no `SHA256SUMS`, so the plugin checks their archives against the SHA-256 values in `lib/pinned_checksums.lua`. `assets/pin_old_checksums.py` writes that file. For every listed old release, it downloads each archive of the supported platforms that the release's `SHA256SUMS` does not list, and records the hash of the archive as GitHub served it. GitHub publishes no digest for these assets, so nothing independent confirms the values. The downloads total about 6 GB. The script keeps its progress in the system temporary directory, so an interrupted run resumes. Run it from the repository root:
 
 ```bash

@@ -102,6 +102,8 @@ cd assets && python3 -m pip install requests packaging && python3 get_all_etcd_v
 
 ## 固定的校验值
 
+3.4.15 的 `SHA256SUMS` 列出的是 3.4.9 的 macOS 和 Windows amd64 ZIP 发布包。生成脚本也会处理 3.4.15，以保留实际 3.4.15 ZIP 发布包的哈希值。如果上游修正了条目，插件会优先使用上游公布的校验值。
+
 早于 `3.4.0` 的发布版本大多没有 `SHA256SUMS`，因此插件会用 `lib/pinned_checksums.lua` 中的 SHA-256 值核对它们的发布包。该文件由 `assets/pin_old_checksums.py` 写入：对于每个列出的旧版本，脚本会下载插件支持的每个平台中、其 `SHA256SUMS` 未列出的发布包，并记录 GitHub 提供的该发布包的哈希值。GitHub 不为这些资源发布摘要，因此没有独立的途径确认这些值。下载总量约 6 GB。脚本把进度保存在系统临时目录中，因此中断后可以续跑。请在仓库根目录运行：
 
 ```bash

@@ -12,11 +12,15 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- SHA-256 of the archives of the releases before 3.4.0 that SHA256SUMS does not list, by version and archive name.
+-- SHA-256 for archives missing from SHA256SUMS before 3.4.0 and the two mislabeled ZIPs in 3.4.15.
 -- assets/pin_old_checksums.py writes this file from the archives GitHub serves. Regenerate it with that script
 -- rather than editing it by hand.
 
 return {
+    ["3.4.15"] = {
+        ["etcd-v3.4.15-darwin-amd64.zip"] = "c596709069193bffc639a22558bdea4d801128e635909ea01a6fd5b5c85da729",
+        ["etcd-v3.4.15-windows-amd64.zip"] = "f25c052d3a36582edbf11a396d617b6f1e3022d90d070a972d83fbb64f932a40",
+    },
     ["3.4.0-rc.3"] = {
         ["etcd-v3.4.0-rc.3-linux-amd64.tar.gz"] = "6dc881f39f40ddc6e7f117d90b2f8d7fe826db73ba49de0b535867a57937ce8b",
         ["etcd-v3.4.0-rc.3-linux-arm64.tar.gz"] = "296e570a1e64b9c41efb9f0e3ec7a17062906b9561dbd77469b95f63d90dca69",
