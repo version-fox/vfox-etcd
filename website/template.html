@@ -100,9 +100,14 @@
         <ol class="chapters" aria-label="{{chapters}}" hidden><!-- chapters --></ol>
       </div>
       <div class="film-links">
-        <a href="{{asset_prefix}}assets/tour.mp4" download>{{download}} MP4 <span aria-hidden="true">↓</span></a>
-        <a href="{{asset_prefix}}assets/tour.webm" download>WebM <span aria-hidden="true">↓</span></a>
-        <a href="{{asset_prefix}}assets/tour-{{locale}}.vtt" download>{{caption_name}} VTT <span aria-hidden="true">↓</span></a>
+        <a href="{{asset_prefix}}assets/tour.mp4" download="vfox-etcd.mp4">{{download}} MP4 <span aria-hidden="true">↓</span></a>
+        <a href="{{asset_prefix}}assets/tour.webm" download="vfox-etcd.webm">WebM <span aria-hidden="true">↓</span></a>
+        <div class="track-files">
+          <a href="{{asset_prefix}}assets/tour-{{locale}}.vtt" download="vfox-etcd-{{locale}}.vtt"
+             lang="{{lang}}" hreflang="{{lang}}">{{caption_name}} VTT <span aria-hidden="true">↓</span></a>
+          <a href="{{asset_prefix}}assets/tour-{{other_locale}}.vtt" download="vfox-etcd-{{other_locale}}.vtt"
+             lang="{{language_lang}}" hreflang="{{language_lang}}">{{language_name}} VTT <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
       <details class="transcript">
         <summary>{{transcript}}<span aria-hidden="true">+</span></summary>

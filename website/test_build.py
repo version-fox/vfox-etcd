@@ -30,6 +30,7 @@ class Media(HTMLParser):
     def __init__(self):
         super().__init__()
         self.sources = []
+        self.downloads = []
         self.tracks = []
         self.seek = []
         self.ids = set()
@@ -39,6 +40,8 @@ class Media(HTMLParser):
         attributes = dict(attrs)
         if tag == "video":
             self.player = attributes
+        if tag == "a" and "download" in attributes:
+            self.downloads.append(attributes)
         if tag == "track":
             self.tracks.append(attributes)
         if tag == "source":
@@ -84,6 +87,18 @@ class TourTests(unittest.TestCase):
                     self.assertTrue((directory / tag["src"]).is_file(), tag["src"])
                 self.assertEqual([t["srclang"] for t in media.tracks], [lang, other])
                 self.assertEqual([t["srclang"] for t in media.tracks if "default" in t], [lang])
+                downloads = media.downloads
+                self.assertEqual(
+                    [a["href"] for a in downloads],
+                    [item["src"] for item in media.sources + media.tracks],
+                )
+                self.assertEqual(
+                    [a["download"] for a in downloads],
+                    ["vfox-etcd.mp4", "vfox-etcd.webm"] + [f"vfox-etcd-{t['srclang'][:2]}.vtt" for t in media.tracks],
+                )
+                for link, track in zip(downloads[2:], media.tracks, strict=True):
+                    self.assertEqual(link["lang"], track["srclang"])
+                    self.assertEqual(link["hreflang"], track["srclang"])
                 self.assertEqual(media.seek, starts[-3:] + starts)
                 self.assertTrue(
                     {"show-etcd", "show-etcdctl", "show-etcdutl", "panel-vfox", "panel-mise"} <= media.controls
