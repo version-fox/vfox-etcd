@@ -26,13 +26,15 @@ vfox use -g etcd@3.5.12     # every new shell
 vfox use -p etcd@3.5.12     # the project in the current directory
 ```
 
-After a selection, `etcd`, `etcdctl` and `etcdutl` are the ones of that version. Check them with:
+Selecting a version puts the binaries bundled with that release on `PATH`. For the 3.5.12 example above, check all three commands.
 
 ```bash
 etcd --version
 etcdctl version
 etcdutl version
 ```
+
+The 3.5 series introduced `etcdutl`. On 3.4 use `etcd --version` and `etcdctl version`. On 3.3 and earlier, use `etcdctl --version` when the release includes the client and it uses the default v2 API. With `ETCDCTL_API=3`, use `etcdctl version` on 3.3.
 
 If `vfox use` says the version is not installed, run `vfox install etcd@<version>` first. A version that vfox has linked from an existing installation, see [link.md](link.md), is selected by its linked name, such as `etcd@3.5.12-system`.
 

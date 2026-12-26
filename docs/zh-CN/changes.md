@@ -10,6 +10,7 @@
 - 在 macOS 和 Windows amd64 上安装 etcd 3.4.15 时，插件会使用固定的校验值核对 `SHA256SUMS` 漏列的两个 ZIP 发布包。
 - `vfox use` 支持按版本前缀（如 `etcd@3.5`）选择已安装的版本。在 vfox 1.1.1 中，`vfox exec` 可以自动安装缺少的版本，`--as` 创建的副本可以手动选择，也可以在卸载全局版本后自动接替它。
 - `vfox link --detect etcd` 可以识别输出 `etcd version 2.0.10` 或 `etcd version 0.4.9` 的旧版二进制文件。
+- [版本指南](versions.md) 补充了何时使用 `etcdctl --version` 以及哪些版本包含 `etcdutl`。
 
 ## 0.2.6 (2026-12-25)
 
