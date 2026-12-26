@@ -100,6 +100,7 @@ for (const button of document.querySelectorAll(".copy-button")) {
 }
 
 const movie = document.querySelector(".film video");
+const sources = [...movie.querySelectorAll("source")];
 const start = document.querySelector(".play");
 const list = document.querySelector(".chapters");
 const chapters = [...list.querySelectorAll("button")];
@@ -166,18 +167,22 @@ function enableChapters() {
   }
   highlight();
   movie.addEventListener("timeupdate", highlight);
-  movie.addEventListener("error", () => {
+  function showTranscript() {
     start.hidden = true;
     list.hidden = true;
     for (const jump of jumpLinks) jump.hidden = true;
     document.querySelector(".transcript").open = true;
-  });
+  }
+  movie.addEventListener("error", showTranscript);
+  // Source errors don't bubble. The browser tries each format in order and
+  // can reject the same format again on load(), so don't count error events.
+  sources[sources.length - 1].addEventListener("error", showTranscript);
 
   const resume = Number(query.get("t"));
   if (Number.isFinite(resume) && resume > 0) cue(resume, false);
 }
 
-if ([...movie.querySelectorAll("source")].some(source => movie.canPlayType(source.type))) {
+if (sources.some(source => movie.canPlayType(source.type))) {
   enableChapters();
 }
 

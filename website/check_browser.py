@@ -17,7 +17,9 @@ import os
 import shutil
 import subprocess
 import tempfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 
 SITE = Path(__file__).resolve().parents[1] / "_site"
 PROBE = """
@@ -57,12 +59,34 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const video = document.querySelector(".film video");
     const play = document.querySelector(".play");
-    if (play.hidden || video.readyState !== 0) throw Error("expected a cold player");
-    const metadata = new Promise(resolve => {
-      video.addEventListener("loadedmetadata", resolve, { once: true });
+    const chapters = document.querySelector(".chapters");
+    const jumps = [...document.querySelectorAll(".watch-step")];
+    const transcript = document.querySelector(".transcript");
+    if (play.hidden || video.readyState !== 0 || chapters.hidden ||
+        jumps.length !== 3 || jumps.some(jump => jump.hidden) || transcript.open)
+      throw Error("expected a cold player");
+
+    const sources = [...video.querySelectorAll("source")];
+    const missing = Number(new URLSearchParams(location.search).get("missing"));
+    const once = (target, event) =>
+      new Promise(resolve => target.addEventListener(event, resolve, { once: true }));
+    const failures = sources.slice(0, missing).map(source => {
+      source.src = "http://127.0.0.1:PORT/" + source.src.split("/").pop();
+      return once(source, "error");
     });
+    const metadata = once(video, "loadedmetadata");
     play.click();
+    await Promise.all(failures);
+    if (missing === sources.length) {
+      if (!play.hidden || !chapters.hidden || jumps.some(jump => !jump.hidden) || !transcript.open)
+        throw Error("the transcript did not replace the unavailable player");
+      document.title = "browser checks passed";
+      return;
+    }
     await metadata;
+    if (chapters.hidden || jumps.some(jump => jump.hidden) || transcript.open ||
+        (missing && video.currentSrc !== sources[1].src))
+      throw Error("a playable source lost the chapter controls");
     if (video.seeking) throw Error("first play sought back to zero");
     if (!video.controls || !play.hidden) throw Error("player controls not enabled");
 
@@ -82,35 +106,61 @@ document.addEventListener("DOMContentLoaded", async () => {
 """
 
 
-def check():
+class MissingFilm(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.server.missing.add(self.path)
+        self.send_response_only(404)
+        self.end_headers()
+
+
+def probe(route, url, profile):
     chrome = os.environ.get("CHROME_BIN", "google-chrome")
-    with tempfile.TemporaryDirectory(dir=SITE.parent) as tmp:
+    output = subprocess.check_output(
+        [
+            chrome,
+            "--headless",
+            "--disable-background-networking",
+            "--no-first-run",
+            f"--user-data-dir={profile}",
+            "--dump-dom",
+            url,
+        ],
+        timeout=40,
+    )
+    # Decode in the main thread so a Windows pipe reader can't hide the error.
+    try:
+        dom = output.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise RuntimeError(f"{route}: Chrome returned invalid UTF-8 at byte {error.start}") from error
+    title = dom.partition("<title>")[2].partition("</title>")[0]
+    if title != "browser checks passed":
+        raise RuntimeError(f"{route}: browser checks failed ({title})")
+
+
+def check():
+    with (
+        tempfile.TemporaryDirectory(dir=SITE.parent) as tmp,
+        ThreadingHTTPServer(("127.0.0.1", 0), MissingFilm) as server,
+    ):
         site = shutil.copytree(SITE, Path(tmp) / "site")
-        for route in ("index.html", "en/index.html"):
-            page = site / route
-            source = page.read_text(encoding="utf-8")
-            page.write_text(source.replace("</body>", PROBE + "</body>"), encoding="utf-8")
-            output = subprocess.check_output(
-                [
-                    chrome,
-                    "--headless",
-                    "--disable-background-networking",
-                    "--no-first-run",
-                    f"--user-data-dir={tmp}/profile",
-                    "--dump-dom",
-                    page.as_uri(),
-                ],
-                timeout=40,
-            )
-            # Decode in the main thread so a Windows pipe reader can't hide the error.
-            try:
-                dom = output.decode("utf-8")
-            except UnicodeDecodeError as error:
-                raise RuntimeError(f"{route}: Chrome returned invalid UTF-8 at byte {error.start}") from error
-            title = dom.partition("<title>")[2].partition("</title>")[0]
-            if title != "browser checks passed":
-                raise RuntimeError(f"{route}: browser checks failed ({title})")
-            print(f"{route}: {title}")
+        script = PROBE.replace(":PORT/", f":{server.server_port}/")
+        server.missing = set()
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for route in ("index.html", "en/index.html"):
+                page = site / route
+                source = page.read_text(encoding="utf-8")
+                page.write_text(source.replace("</body>", script + "</body>"), encoding="utf-8")
+                films = ["/tour.mp4", "/tour.webm"]
+                for count in range(len(films) + 1):
+                    server.missing.clear()
+                    case = f"{route} ({count}/{len(films)} sources unavailable)"
+                    probe(case, f"{page.as_uri()}?missing={count}", Path(tmp) / "profile")
+                    if server.missing != set(films[:count]):
+                        raise RuntimeError(f"{case}: expected HTTP 404 for {films[:count]}, got {server.missing}")
+                    print(f"{case}: browser checks passed")
+        finally:
+            server.shutdown()
 
 
 if __name__ == "__main__":
