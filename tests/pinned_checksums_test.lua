@@ -12,7 +12,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- The pinned SHA-256 values are well formed, and each one belongs to a release before 3.4.0 and to a supported platform.
+-- Only the two mislabeled 3.4.15 archives may have pins from 3.4.0 onward.
 package.path = "./lib/?.lua;" .. package.path
 local test = require("vfox.test")
 test.load({ os = "linux", arch = "amd64", env = {} })
@@ -32,8 +32,11 @@ local PLATFORM_SUFFIXES = {
 local count = 0
 for version, archives in pairs(pinned) do
     assert(etcd_utils.is_valid_version(version), "not a release: " .. version)
-    assert(etcd_utils.is_before_checksums(version), "a pinned release must be before 3.4.0: " .. version)
+    assert(etcd_utils.is_before_checksums(version) or version == "3.4.15", "unexpected pinned release: " .. version)
     for name, checksum in pairs(archives) do
+        if version == "3.4.15" then
+            assert(name == "etcd-v3.4.15-darwin-amd64.zip" or name == "etcd-v3.4.15-windows-amd64.zip", name)
+        end
         local prefix = "etcd-v" .. version .. "-"
         assert(string.sub(name, 1, #prefix) == prefix, "archive of another release: " .. name)
         local supported = false

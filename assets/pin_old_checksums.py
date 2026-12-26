@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Pins the SHA-256 of the archives of the old etcd releases that SHA256SUMS does not list.
+"""Pins the SHA-256 of etcd archives that SHA256SUMS does not list.
 
 The plugin checks each archive against the SHA256SUMS of its release. The releases before CHECKSUMS_FROM mostly
-publish none, or one that leaves out some archives. For every listed old release, this script downloads each archive
-of the supported platforms that the release's SHA256SUMS does not list, and writes the SHA-256 of each download to
-lib/pinned_checksums.lua. The plugin checks those archives against the pinned values.
+publish none, or one that leaves out some archives. The 3.4.15 file lists two 3.4.9 ZIPs instead of its own.
+For those releases, this script downloads each supported archive that the release's SHA256SUMS does not list
+and writes the SHA-256 of each download to lib/pinned_checksums.lua. The plugin checks those archives against
+the pinned values.
 
 A pinned value is the hash of the archive as GitHub served it when this script ran. GitHub publishes no digest for
 these assets, so nothing independent confirms the values: they guard against an archive that changes afterwards.
@@ -72,7 +73,7 @@ LUA_HEADER = """\
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- SHA-256 of the archives of the releases before 3.4.0 that SHA256SUMS does not list, by version and archive name.
+-- SHA-256 for archives missing from SHA256SUMS before 3.4.0 and the two mislabeled ZIPs in 3.4.15.
 -- assets/pin_old_checksums.py writes this file from the archives GitHub serves. Regenerate it with that script
 -- rather than editing it by hand.
 """
@@ -83,11 +84,11 @@ def archive_name(version, os_type, arch, ext):
     return f"etcd-v{version}-{os_type}-{arch}.{ext}"
 
 
-def old_versions():
-    """Returns the listed releases older than CHECKSUMS_FROM, oldest first."""
+def versions_to_pin():
+    """Returns the old releases and 3.4.15, whose ZIP entries name 3.4.9."""
     lines = VERSIONS_FILE.read_text(encoding="utf-8").splitlines()
     versions = [line.strip() for line in lines if line.strip()]
-    return sorted((v for v in versions if Version(v) < Version(CHECKSUMS_FROM)), key=Version)
+    return sorted((v for v in versions if v == "3.4.15" or Version(v) < Version(CHECKSUMS_FROM)), key=Version)
 
 
 def make_session():
@@ -181,7 +182,7 @@ def write_lua(versions, published, results):
 def main():
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     session = make_session()
-    versions = old_versions()
+    versions = versions_to_pin()
     published = {version: published_names(session, version) for version in versions}
     results = load_results()
     jobs = []
