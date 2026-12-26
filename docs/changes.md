@@ -7,6 +7,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 ## Unreleased
 
 - `vfox use` accepts an installed version prefix such as `etcd@3.5`. On vfox 1.1.1, `vfox exec` can install a missing release and copies created with `--as` can be selected or take over when the global version is uninstalled.
+- Failpoint builds use the requested release tag even with `--as`. Builds of 3.6 and 3.7 can find gofail with a custom `GOBIN` or multiple `GOPATH` entries. After a build fails, fix the cause and retry the installation directly.
 - `vfox link --detect etcd` recognizes older binaries that print `etcd version 2.0.10` or `etcd version 0.4.9`.
 
 ## 0.2.6 (2026-12-25)

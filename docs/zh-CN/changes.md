@@ -7,6 +7,7 @@
 ## Unreleased
 
 - `vfox use` 支持按版本前缀（如 `etcd@3.5`）选择已安装的版本。在 vfox 1.1.1 中，`vfox exec` 可以自动安装缺少的版本，`--as` 创建的副本可以手动选择，也可以在卸载全局版本后自动接替它。
+- 使用 `--as` 安装 failpoint 构建时，插件会克隆指定的发布标签。即使自定义了 `GOBIN` 或 `GOPATH` 有多个条目，3.6 和 3.7 也能找到 gofail。构建失败时，解决报错后可以直接重试安装。
 - `vfox link --detect etcd` 可以识别输出 `etcd version 2.0.10` 或 `etcd version 0.4.9` 的旧版二进制文件。
 
 ## 0.2.6 (2026-12-25)
