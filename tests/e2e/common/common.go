@@ -281,38 +281,23 @@ func writeReader(t testing.TB, dest string, reader io.Reader) {
 // point into home as well, because vfox keeps its temporary files under the user's home
 // and cannot rename them into VFOX_HOME across that boundary. The Go build cache and the
 // module cache stay where they are, so a failpoint build does not start from nothing.
-// GOBIN points into home, so gofail, which a failpoint build installs, goes away with it.
+// Keep GOPATH and the caller's separate GOBIN under home, so installing gofail never changes the host's bin.
 func HomeEnv(home, bin string) map[string]string {
 	env := map[string]string{
 		"HOME":        home,
 		"USERPROFILE": home,
 		"VFOX_HOME":   filepath.Join(home, ".vfox"),
+		"GOPATH":      filepath.Join(home, "go"),
 		"GOBIN":       filepath.Join(home, "gobin"),
 		"PATH":        bin + string(os.PathListSeparator) + os.Getenv("PATH"),
 	}
 	if cache, err := os.UserCacheDir(); err == nil {
 		env["GOCACHE"] = filepath.Join(cache, "go-build")
 	}
-	if gopath := goPath(); gopath != "" {
-		env["GOPATH"] = gopath
+	if output, err := exec.Command("go", "env", "GOMODCACHE").Output(); err == nil {
+		env["GOMODCACHE"] = strings.TrimSpace(string(output))
 	}
 	return env
-}
-
-// goPath returns the GOPATH of the host, which holds the module cache, or "" when none is known.
-func goPath() string {
-	if gopath := os.Getenv("GOPATH"); gopath != "" {
-		return gopath
-	}
-	if output, err := exec.Command("go", "env", "GOPATH").Output(); err == nil {
-		if gopath := strings.TrimSpace(string(output)); gopath != "" {
-			return gopath
-		}
-	}
-	if realHome, err := os.UserHomeDir(); err == nil {
-		return filepath.Join(realHome, "go")
-	}
-	return ""
 }
 
 // Run executes a command in dir with env overlaid on the current environment and

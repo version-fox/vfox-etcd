@@ -19,15 +19,24 @@ With `BUILD_WITH_FAILPOINT=yes`, the plugin skips the archive download. After vf
 ```bash
 git clone --depth 1 --branch v3.5.12 https://github.com/etcd-io/etcd.git etcd
 cd etcd
-export PATH="$(go env GOBIN | grep . || echo "$(go env GOPATH | cut -d: -f1)/bin"):$PATH"
+GOPATH="$(go env GOPATH)"
+GOPATH="${GOPATH%%:*}"
+export GOPATH GOBIN="$GOPATH/bin" PATH="$GOPATH/bin:$PATH"
 make install-gofail
 # where the release has a gofail-enable target, make gofail-enable runs instead
 FAILPOINTS=true make build
 ```
 
-The clone is the tag of the version you asked for.
+The clone uses the requested release tag. With vfox 1.1.1, you can keep the official 3.5.12 binary and install a failpoint build of the same release under a separate name.
 
-gofail has to be on the `PATH` before the make targets run. `go install` puts it in `GOBIN`, or else in the first entry of `GOPATH`, so the command adds that directory to the `PATH` first. For 3.4 and 3.5 the build runs with `FAILPOINTS=true`, because etcd's build script enables the failpoints only when it is set. A 3.4 or 3.5 build with failpoints reports `-FAILPOINTS` in its Git SHA, which `etcd --version` prints. The 3.6 build does not add that suffix, so the plugin checks the binary instead: it must link the gofail runtime, or the install stops with an error.
+```bash
+BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12 --as fp
+vfox exec etcd@fp -- etcd --version
+```
+
+The 3.6 and 3.7 makefiles run `$GOPATH/bin/gofail` directly. Inside the build shell, the plugin uses the first entry in `GOPATH`, sets `GOBIN` to its `bin` directory and puts that directory first on `PATH`. This lets Go and make use the same gofail executable even when your shell sets a different `GOBIN`.
+
+For 3.4 and 3.5 the build runs with `FAILPOINTS=true`, because etcd's build script enables the failpoints only when it is set. A 3.4 or 3.5 build with failpoints reports `-FAILPOINTS` in its Git SHA, which `etcd --version` prints. Later releases can omit that suffix. The plugin checks that the binary links the gofail runtime and stops the install if the check fails.
 
 Some releases have a `gofail-enable` target, which enables the failpoints itself: 3.4 has it in its root Makefile, and 3.6 in a makefile that the root one includes. For those releases the plugin runs `make gofail-enable` in place of `make install-gofail`, and it finds the target wherever it is defined.
 
@@ -56,9 +65,8 @@ curl http://127.0.0.1:22381
 
 ## After a failed build
 
-A build that fails part way can leave a partial clone in the install directory, and the next `git clone` then refuses to write into it. Remove the version and install it again:
+vfox 1.1.1 removes the incomplete installation when the build fails. Check the build output, fix the cause and rerun the install command.
 
 ```bash
-vfox uninstall etcd@3.5.12
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 ```

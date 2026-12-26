@@ -85,12 +85,14 @@ assert(not etcd_utils.file_exists("/nonexistent/vfox-etcd-test/etcd"))
 local command = etcd_utils.failpoint_build_command("/home/me/.vfox/sdks/etcd/v-3.5.12", "3.5.12")
 assert(string.find(command, "cd '/home/me/.vfox/sdks/etcd/v-3.5.12' && git clone", 1, true), command)
 assert(string.find(command, "--depth 1 --branch v3.5.12 https://github.com/etcd-io/etcd.git etcd", 1, true), command)
--- gofail must be on PATH before the make targets look for it, and the build needs FAILPOINTS=true.
-local path_at = string.find(command, 'export PATH="$(go env GOBIN | grep . || echo "$(go env GOPATH', 1, true)
+-- Go and make must agree on a single bin directory even with a custom GOBIN and a multi-entry GOPATH.
+local first_at = string.find(command, 'GOPATH="$(go env GOPATH)" && GOPATH="${GOPATH%%:*}"', 1, true)
+local path_at = string.find(command, 'export GOPATH GOBIN="$GOPATH/bin" PATH="$GOPATH/bin:$PATH"', 1, true)
+local query_at = string.find(command, "make -q gofail-enable", 1, true)
 local install_at = string.find(command, "make install-gofail", 1, true)
 local build_at = string.find(command, "FAILPOINTS=true make build", 1, true)
-assert(path_at and install_at and build_at, command)
-assert(path_at < install_at and install_at < build_at, command)
+assert(first_at and path_at and query_at and install_at and build_at, command)
+assert(first_at < path_at and path_at < query_at and query_at < install_at and install_at < build_at, command)
 -- A gofail-enable target is found with make -q, wherever the Makefile defines it. Grepping the root Makefile missed
 -- the target of 3.6, which that Makefile includes.
 assert(

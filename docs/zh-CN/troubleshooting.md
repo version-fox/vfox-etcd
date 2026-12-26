@@ -62,21 +62,19 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 
 failpoint 构建需要克隆 etcd，并运行 Go 和 GNU Make，而其中某个程序在运行 `vfox install` 时不在 `PATH` 中。安装会在克隆任何内容之前停止。请安装缺少的程序，或把包含它的目录加入 `PATH`，然后重新安装。
 
-## `etcd 3.6.0 was built without failpoints: ... does not link the gofail runtime. Uninstall the version and install it again.`
+## `etcd 3.6.0 was built without failpoints: ... does not link the gofail runtime. Check the build output and retry the install.`
 
-构建已完成，但其二进制文件中没有 gofail 运行时，因此插件会拒绝此次安装，而不是把一个没有 failpoint 的构建当作成功。请移除该版本，然后重新安装：
+构建已完成，但二进制文件没有链接 gofail 运行时，因此插件拒绝了此次安装。请检查 gofail 步骤的输出，然后重试安装。
 
 ```bash
-vfox uninstall etcd@3.6.0
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.6.0
 ```
 
 ## `etcd build with failpoint failed, check the output above for details.`
 
-消息上方的输出会显示失败的命令。常见原因是缺少 Git、Go 或 GNU Make，或者所用的 Go 版本不被该 etcd 发布版本接受。失败的构建可能会留下一个不完整的克隆，因此在重试之前，请先删除该版本：
+从构建输出中找到失败的命令。请检查 Git、Go 和 GNU Make 是否可用，以及 Go 版本是否符合该发布版本的要求。vfox 1.1.1 会清理失败的安装。解决报错后重新运行安装命令。
 
 ```bash
-vfox uninstall etcd@3.5.12
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 ```
 

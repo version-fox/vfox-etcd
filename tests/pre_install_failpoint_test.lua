@@ -46,6 +46,7 @@ local plugin = test.load({
 
 local info = plugin:PreInstall({ version = "3.4.32" })
 assert(info.version == "3.4.32", tostring(info.version))
+assert(info.note == "3.4.32", "PostInstall needs the original release when vfox installs a copy")
 assert((info.url or "") == "" and (info.sha256 or "") == "", "a failpoint build has no archive")
 assert(not downloaded, "a failpoint build downloads no archive and no SHA256SUMS")
 assert(#requests == 2, table.concat(requests, " "))

@@ -64,9 +64,11 @@ function PLUGIN:PreInstall(ctx)
                 )
                 return nil
             end
-            -- PostInstall builds the source, so there is nothing to download.
+            -- vfox replaces sdkInfo.version with the installation name for --as. Carry the requested tag
+            -- in this installation's note so PostInstall can still build it.
             return {
                 version = etcd_version,
+                note = etcd_version,
             }
         end
         print("BUILD_WITH_FAILPOINT is only supported on Linux and macOS, installing the official Windows build.")

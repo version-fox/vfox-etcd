@@ -24,8 +24,12 @@ function PLUGIN:PostInstall(ctx)
     print("etcd installed path: " .. path)
 
     if etcdUtils.failpoint_requested(os.getenv("BUILD_WITH_FAILPOINT")) and RUNTIME.osType ~= "windows" then
-        -- Builds the release tag of the installed version, with failpoints enabled.
-        local status = os.execute(etcdUtils.failpoint_build_command(path, sdkInfo.version))
+        -- For --as, the installation name is in version and the original release is in note.
+        local release = sdkInfo.note
+        if release == nil or release == "" then
+            release = sdkInfo.version
+        end
+        local status = os.execute(etcdUtils.failpoint_build_command(path, release))
         if status ~= 0 then
             error("etcd build with failpoint failed, check the output above for details.")
         end
@@ -35,10 +39,10 @@ function PLUGIN:PostInstall(ctx)
         if not etcdUtils.has_failpoints(binary) then
             error(
                 "etcd "
-                    .. sdkInfo.version
+                    .. release
                     .. " was built without failpoints: "
                     .. binary
-                    .. " does not link the gofail runtime. Uninstall the version and install it again."
+                    .. " does not link the gofail runtime. Check the build output and retry the install."
             )
         end
     end

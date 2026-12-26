@@ -23,6 +23,21 @@ import (
 	"testing"
 )
 
+func TestHomeEnvIsolatesBuildTools(t *testing.T) {
+	host := t.TempDir()
+	t.Setenv("GOPATH", filepath.Join(host, "go"))
+	t.Setenv("GOBIN", filepath.Join(host, "tools"))
+	t.Setenv("GOMODCACHE", filepath.Join(host, "modules"))
+	home := t.TempDir()
+	env := HomeEnv(home, filepath.Join(home, "bin"))
+	if env["GOPATH"] != filepath.Join(home, "go") || env["GOBIN"] != filepath.Join(home, "gobin") {
+		t.Fatalf("build tools must stay under the test home, got GOPATH=%q GOBIN=%q", env["GOPATH"], env["GOBIN"])
+	}
+	if env["GOMODCACHE"] != filepath.Join(host, "modules") {
+		t.Fatalf("lost the host module cache: %q", env["GOMODCACHE"])
+	}
+}
+
 func TestQuotes(t *testing.T) {
 	if got := BashQuote("/opt/my tools/it's"); got != `'/opt/my tools/it'\''s'` {
 		t.Fatalf("BashQuote: %s", got)

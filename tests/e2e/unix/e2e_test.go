@@ -107,12 +107,16 @@ etcd --version
 		failHome := t.TempDir()
 		failEnv := common.HomeEnv(failHome, bin)
 		failEnv["BUILD_WITH_FAILPOINT"] = "yes"
+		failEnv["GOPATH"] += ":" + filepath.Join(failHome, "second")
 		// The build runs before vfox is activated. Activation rewrites PATH and drops the directories
 		// that belong to vfox, so a Go that vfox manages would be missing from the build's PATH.
 		common.RunShellOK(t, repoRoot, failEnv, `
 set -euo pipefail
 vfox add --source `+common.BashQuote(plugin)+`
 vfox install etcd@`+failpointVersion+`
+# The 3.6 and 3.7 makefiles expect gofail in the first GOPATH entry even with a separate GOBIN.
+test -x "${GOPATH%%:*}/bin/gofail" || { echo "gofail missing from the first GOPATH bin"; exit 1; }
+test ! -e "$GOBIN/gofail" || { echo "gofail installed in the caller's GOBIN"; exit 1; }
 eval "$(vfox activate bash)"
 vfox use -g etcd@`+failpointVersion+`
 `)
