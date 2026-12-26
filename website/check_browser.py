@@ -85,6 +85,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function checkPlayer() {
     const video = document.querySelector(".film video");
+    const music = document.querySelector(".music");
+    if (music.hidden || music.getAttribute("aria-pressed") !== "false" || !video.muted)
+      throw Error("music must start muted");
+    music.click();
+    if (music.getAttribute("aria-pressed") !== "true" || video.muted || !video.paused)
+      throw Error("enabling music should only change the sound");
+    music.click();
+    if (music.getAttribute("aria-pressed") !== "false" || !video.muted || !video.paused)
+      throw Error("music did not turn off");
     const play = document.querySelector(".play");
     const chapters = document.querySelector(".chapters");
     const jumps = [...document.querySelectorAll(".watch-step")];
@@ -104,7 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     play.click();
     await Promise.all(failures);
     if (missing === sources.length) {
-      if (!play.hidden || !chapters.hidden || jumps.some(jump => !jump.hidden) || !transcript.open)
+      if (!music.hidden || !play.hidden || !chapters.hidden || jumps.some(jump => !jump.hidden) || !transcript.open)
         throw Error("the transcript did not replace the unavailable player");
       return;
     }

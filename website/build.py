@@ -43,6 +43,7 @@ def load_tour(version):
         raise ValueError("The example version in site.json must match the walkthrough")
     # Commands are rendered into the film. Translations stay in the two locale files.
     marker = b"tour.json:" + hashlib.sha256(timeline).hexdigest().encode("ascii")
+    marker += b" music.js:" + hashlib.sha256((ROOT / "music.js").read_bytes()).hexdigest().encode("ascii")
     for filename in ("tour.mp4", "tour.webm"):
         if marker not in rendered_asset(filename).read_bytes():
             raise ValueError(f"Stale {filename}. Run node website/render-tour.js")

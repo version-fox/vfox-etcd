@@ -63,9 +63,20 @@ class TourTests(unittest.TestCase):
         self.config = json.loads((build.ROOT / "site.json").read_text(encoding="utf-8"))
         self.commands = [self.config["vfox_run_code"], *self.config["extra_code"].splitlines()]
 
-    def test_clean_checkout_explains_how_to_generate_missing_media(self):
+    def test_score_change_invalidates_the_rendered_video(self):
         source = build.ROOT
         for name in ("site.json", "tour.json"):
+            (self.site / name).write_bytes((source / name).read_bytes())
+        (self.site / "music.js").write_text("// revised score", encoding="utf-8")
+        (self.site / "assets").mkdir()
+        for name in ("tour.mp4", "tour.webm"):
+            (self.site / "assets" / name).write_bytes((source / "assets" / name).read_bytes())
+        with patch.object(build, "ROOT", self.site), self.assertRaisesRegex(ValueError, r"tour\.mp4"):
+            build.load_tour(self.config["example_version"])
+
+    def test_clean_checkout_explains_how_to_generate_missing_media(self):
+        source = build.ROOT
+        for name in ("site.json", "tour.json", "music.js"):
             (self.site / name).write_bytes((source / name).read_bytes())
         assets = self.site / "assets"
         assets.mkdir()
@@ -89,11 +100,12 @@ class TourTests(unittest.TestCase):
                 self.assertEqual(media.player["preload"], "none")
                 self.assertIn("controls", media.player)
                 self.assertIn("playsinline", media.player)
+                self.assertIn("muted", media.player)
                 self.assertNotIn("autoplay", media.player)
                 self.assertNotIn("src", media.player)
                 self.assertEqual(
                     [s["type"] for s in media.sources],
-                    ['video/mp4; codecs="avc1.64001f"', 'video/webm; codecs="vp9"'],
+                    ['video/mp4; codecs="avc1.64001f, mp4a.40.2"', 'video/webm; codecs="vp9, opus"'],
                 )
                 self.assertTrue((directory / media.player["poster"]).is_file())
                 for tag in media.sources + media.tracks:
@@ -160,6 +172,7 @@ class TourTests(unittest.TestCase):
         updated = copy.deepcopy(self.tour)
         updated["steps"][1]["output"].append("new output")
         (self.site / "tour.json").write_text(json.dumps(updated), encoding="utf-8")
+        (self.site / "music.js").write_bytes((build.ROOT / "music.js").read_bytes())
         (self.site / "assets").mkdir()
         for file in ("tour.webm", "tour.mp4"):
             (self.site / "assets" / file).write_bytes((build.ROOT / "assets" / file).read_bytes())

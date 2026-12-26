@@ -100,6 +100,13 @@ for (const button of document.querySelectorAll(".copy-button")) {
 }
 
 const movie = document.querySelector(".film video");
+const music = document.querySelector(".music");
+function syncMusic() {
+  const on = !movie.muted && movie.volume > 0;
+  music.setAttribute("aria-pressed", String(on));
+  music.querySelector("span").textContent = on ? music.dataset.on : music.dataset.off;
+}
+
 const sources = [...movie.querySelectorAll("source")];
 const start = document.querySelector(".play");
 const list = document.querySelector(".chapters");
@@ -168,6 +175,7 @@ function enableChapters() {
   highlight();
   movie.addEventListener("timeupdate", highlight);
   function showTranscript() {
+    music.hidden = true;
     start.hidden = true;
     list.hidden = true;
     for (const jump of jumpLinks) jump.hidden = true;
@@ -183,6 +191,18 @@ function enableChapters() {
 }
 
 if (sources.some(source => movie.canPlayType(source.type))) {
+  music.addEventListener("click", () => {
+    if (movie.volume === 0) {
+      movie.volume = 0.5;
+      movie.muted = false;
+    } else {
+      movie.muted = !movie.muted;
+    }
+    syncMusic();
+  });
+  movie.addEventListener("volumechange", syncMusic);
+  syncMusic();
+  music.hidden = false;
   enableChapters();
 }
 
