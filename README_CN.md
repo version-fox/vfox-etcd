@@ -114,6 +114,8 @@ curl http://127.0.0.1:22381
 
 [中文](https://version-fox.github.io/vfox-etcd/) · [English](https://version-fox.github.io/vfox-etcd/en/)
 
+[观看 42 秒操作演示](https://version-fox.github.io/vfox-etcd/#tour)，安装 etcd 3.5.5 并固定项目版本，无需启动服务就能检查三个程序的版本。每章都有可复制的命令和输出节选。
+
 双语网站维护在 `website/` 目录下。本地构建和部署说明请参阅 [website/README.md](website/README.md)。
 
 ## 发布本插件
