@@ -19,15 +19,24 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 ```bash
 git clone --depth 1 --branch v3.5.12 https://github.com/etcd-io/etcd.git etcd
 cd etcd
-export PATH="$(go env GOBIN | grep . || echo "$(go env GOPATH | cut -d: -f1)/bin"):$PATH"
+GOPATH="$(go env GOPATH)"
+GOPATH="${GOPATH%%:*}"
+export GOPATH GOBIN="$GOPATH/bin" PATH="$GOPATH/bin:$PATH"
 make install-gofail
 # 若发布版本有 gofail-enable 目标，则改为运行 make gofail-enable
 FAILPOINTS=true make build
 ```
 
-克隆的是你所请求版本的标签。
+插件会克隆你指定的发布标签。在 vfox 1.1.1 中，可以保留官方的 3.5.12 二进制文件，同时用另一个名称安装同一版本的 failpoint 构建。
 
-gofail 必须在 make 目标运行之前已位于 `PATH` 中。`go install` 会把它放入 `GOBIN`；若 `GOBIN` 为空，则放入 `GOPATH` 的第一个条目，因此命令会先把该目录加入 `PATH`。对于 3.4 和 3.5，构建会在 `FAILPOINTS=true` 的条件下运行，因为 etcd 的构建脚本只有在设置了该变量时才会启用 failpoint。3.4 或 3.5 的带 failpoint 构建，其 Git SHA 中会包含 `-FAILPOINTS`，`etcd --version` 会将其打印出来。3.6 的构建不会添加该后缀，因此插件改为检查二进制文件：它必须链接 gofail 运行时，否则安装会因错误而中止。
+```bash
+BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12 --as fp
+vfox exec etcd@fp -- etcd --version
+```
+
+3.6 和 3.7 的 Makefile 直接执行 `$GOPATH/bin/gofail`。插件只在构建子进程中取 `GOPATH` 的第一项，将其 `bin` 目录设为 `GOBIN` 并放在 `PATH` 最前面。即使你的 shell 另设了 `GOBIN`，Go 和 make 也能使用同一个 gofail 可执行文件。
+
+对于 3.4 和 3.5，构建会设置 `FAILPOINTS=true`，因为只有设置了该变量，etcd 的构建脚本才会启用 failpoint。这两个系列的 failpoint 构建会在 `etcd --version` 输出的 Git SHA 中显示 `-FAILPOINTS`。后续版本可能省略这个后缀。插件会检查二进制文件是否链接了 gofail 运行时，检查失败就会中止安装。
 
 部分发布版本有 `gofail-enable` 目标，它自身就会启用 failpoint：3.4 把它放在根 Makefile 中，3.6 则放在根 Makefile 所包含的 makefile 中。对于这些发布版本，插件会运行 `make gofail-enable`，代替 `make install-gofail`，并且无论该目标定义在哪里，插件都能找到它。
 
@@ -56,9 +65,8 @@ curl http://127.0.0.1:22381
 
 ## 构建失败之后
 
-构建中途失败时，安装目录中可能会留下一个不完整的克隆，之后的 `git clone` 便会拒绝写入该目录。请移除该版本后重新安装：
+如果构建失败，vfox 1.1.1 会清理未完成的安装。请检查构建输出，解决报错后重新运行安装命令。
 
 ```bash
-vfox uninstall etcd@3.5.12
 BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 ```
