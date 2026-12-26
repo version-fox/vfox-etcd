@@ -63,6 +63,19 @@ class TourTests(unittest.TestCase):
         self.config = json.loads((build.ROOT / "site.json").read_text(encoding="utf-8"))
         self.commands = [self.config["vfox_run_code"], *self.config["extra_code"].splitlines()]
 
+    def test_clean_checkout_explains_how_to_generate_missing_media(self):
+        source = build.ROOT
+        for name in ("site.json", "tour.json"):
+            (self.site / name).write_bytes((source / name).read_bytes())
+        assets = self.site / "assets"
+        assets.mkdir()
+        with patch.object(build, "ROOT", self.site):
+            for name in ("tour.mp4", "tour.webm", "tour.webp", "tools.webp"):
+                with self.subTest(name=name):
+                    with self.assertRaisesRegex(ValueError, f"Missing {name}.*npm ci.*render-tour"):
+                        build.load_tour(self.config["example_version"])
+                    (assets / name).write_bytes((source / "assets" / name).read_bytes())
+
     def test_routes_ship_native_media_and_synchronized_chapters(self):
         build.build(self.site, "https://example.org/plugins/etcd/")
         steps = self.tour["steps"]

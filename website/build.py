@@ -26,6 +26,16 @@ ROOT = Path(__file__).resolve().parent
 TOKEN = re.compile(r"\{\{([a-z0-9_]+)\}\}")
 
 
+def rendered_asset(name):
+    path = ROOT / "assets" / name
+    if not path.is_file() or not path.stat().st_size:
+        raise ValueError(
+            f"Missing {name}. Run npm ci --prefix website --ignore-scripts "
+            "and then node website/render-tour.js from the repository root."
+        )
+    return path
+
+
 def load_tour(version):
     timeline = (ROOT / "tour.json").read_bytes()
     tour = json.loads(timeline)
@@ -34,11 +44,10 @@ def load_tour(version):
     # Commands are rendered into the film. Translations stay in the two locale files.
     marker = b"tour.json:" + hashlib.sha256(timeline).hexdigest().encode("ascii")
     for filename in ("tour.mp4", "tour.webm"):
-        if marker not in (ROOT / "assets" / filename).read_bytes():
+        if marker not in rendered_asset(filename).read_bytes():
             raise ValueError(f"Stale {filename}. Run node website/render-tour.js")
     for filename in ("tour.webp", "tools.webp"):
-        if not (ROOT / "assets" / filename).stat().st_size:
-            raise ValueError(f"Missing artwork in {filename}")
+        rendered_asset(filename)
     return tour
 
 
