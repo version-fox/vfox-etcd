@@ -75,11 +75,14 @@ Every file that can hold a comment carries the Apache 2.0 header with `Copyright
 
 ## Website
 
-The landing pages are built with the standard library only:
+Render the video and artwork before the first preview. See the [site guide](../website/README.md) for the Node.js, FFmpeg and font requirements. For translation-only edits, rerun the Python build.
 
-```bash
-python3 website/build.py --output /tmp/vfox-etcd-site
-python3 -m http.server 8080 --directory /tmp/vfox-etcd-site
+```sh
+npm ci --prefix website --ignore-scripts --no-audit --no-fund
+node website/render-tour.js
+python3 -I -m unittest discover -s website
+python3 website/build.py
+npx --yes http-server@14.1.1 _site -a 127.0.0.1 -p 8080 -c-1
 ```
 
 See [website/README.md](../website/README.md) for the deployment.

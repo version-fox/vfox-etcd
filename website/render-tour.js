@@ -50,24 +50,30 @@ function box(x, y, w, h, color, r = 0) {
   g.fill();
 }
 
-function backdrop(time) {
+// Keep the relief map still while the tools animate. This also avoids
+// encoding movement across the entire background during the introduction.
+function makeBackdrop() {
+  const surface = createCanvas(width, height);
+  const g = surface.getContext("2d");
   const sea = g.createRadialGradient(905, 186, 70, 905, 186, 930);
   sea.addColorStop(0, "#125b9c");
   sea.addColorStop(.5, "#083868");
   sea.addColorStop(1, "#041930");
-  box(0, 0, width, height, sea);
-  // Ripples travelling across a relief map of the release.
+  g.fillStyle = sea;
+  g.fillRect(0, 0, width, height);
   for (let i = 0; i < 44; i++) {
     g.beginPath();
     for (let x = -6; x < width + 8; x += 6) {
-      const wave = Math.sin(x / 165 + i / 13 + time * .32) - .52 * Math.cos(x / 88 - i / 8 + time * .59);
+      const wave = Math.sin(x / 165 + i / 13 + 1.28) - .52 * Math.cos(x / 88 - i / 8 + 2.36);
       g.lineTo(x, 110 + i * 13 + wave * 52 + (x - 640) * -.19);
     }
     g.strokeStyle = "rgba(103,201,255," + (.06 + i / 260) + ")";
     g.lineWidth = 1.4;
     g.stroke();
   }
+  return surface;
 }
+const backdrop = makeBackdrop();
 
 function intro(time) {
   const reveal = ease(time / .7);
@@ -143,20 +149,27 @@ function terminal(index, seconds) {
 
 function draw(t) {
   const i = steps.findLastIndex(step => step.at <= t);
-  backdrop(i === 0 ? t : 4);
+  g.drawImage(backdrop, 0, 0);
   if (i === 0) intro(t);
   else terminal(i, t - steps[i].at);
 }
 
 async function render() {
   const temporary = ext => join(__dirname, "tour.partial." + ext);
-  const shared = ["-pix_fmt", "yuv420p", "-g", String(2 * fps), "-metadata", "comment=tour.json:" + signature];
+  // Give every chapter a keyframe. A short first group helps the player start
+  // while the rest of the video is still downloading.
+  const keyframes = [0, 1, ...steps.slice(1).map(step => step.at)];
+  const shared = [
+    "-fflags", "+bitexact", "-pix_fmt", "yuv420p", "-g", String(5 * fps),
+    "-force_key_frames", keyframes.join(","), "-metadata", "comment=tour.json:" + signature
+  ];
   const video = spawn("ffmpeg", [
     "-loglevel", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgba", "-video_size", width + "x" + height,
     "-framerate", String(fps), "-i", "-",
-    ...shared, "-c:v", "libx264", "-profile:v", "high", "-level:v", "3.1", "-crf", "19", "-movflags", "+faststart", temporary("mp4"),
+    ...shared, "-c:v", "libx264", "-threads", "4", "-profile:v", "high", "-level:v", "3.1",
+    "-preset", "slow", "-crf", "19", "-movflags", "+faststart", temporary("mp4"),
     ...shared, "-c:v", "libvpx-vp9", "-crf", "31", "-b:v", "0", "-row-mt", "1",
-    "-threads", "4", "-cpu-used", "3",
+    "-threads", "4", "-cpu-used", "2",
     // Let browsers seek to a chapter before the full WebM has downloaded.
     "-cues_to_front", "1", temporary("webm")
   ], { stdio: ["pipe", "inherit", "inherit"] });
