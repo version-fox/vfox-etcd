@@ -60,28 +60,39 @@ setupTabs(tools, query.get("tool"));
 setupTabs(installer, query.get("manager"));
 document.body.classList.add("enhanced");
 
+const status = document.getElementById("copy-status");
+let statusTimer;
+let latestCopy = 0;
 for (const button of document.querySelectorAll(".copy-button")) {
   const code = button.closest(".command-block").querySelector("code");
-  const status = document.getElementById("copy-status");
   let reset;
   button.addEventListener("click", async () => {
+    const request = ++latestCopy;
     clearTimeout(reset);
+    clearTimeout(statusTimer);
+    button.textContent = labels.copy;
+    status.textContent = "";
+    status.classList.remove("notice");
+
+    let copied;
     try {
       await navigator.clipboard.writeText(code.textContent);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    // A permission prompt may finish after another command was clicked.
+    if (request !== latestCopy) return;
+    if (copied) {
       button.textContent = labels.copied;
       status.textContent = labels.copied;
-    } catch {
-      // Select the command, never the output or the prompt.
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
+      reset = setTimeout(() => { button.textContent = labels.copy; }, 2400);
+    } else {
+      window.getSelection()?.selectAllChildren(code);
       status.textContent = labels.copy_error;
       status.classList.add("notice");
     }
-    reset = setTimeout(() => {
-      button.textContent = labels.copy;
+    statusTimer = setTimeout(() => {
       status.classList.remove("notice");
       status.textContent = "";
     }, 2400);
