@@ -180,6 +180,7 @@ h1 em { color: var(--accent); font-style: normal; }
 .chapters button[aria-current] { background: #1b4364; color: #fff; box-shadow: inset 3px 0 var(--foam); }
 .chapters time, .transcript time { font-size: 14px; }
 .chapters button[aria-current] time, .transcript time { color: var(--foam); }
+.track-files { display: flex; flex-wrap: wrap; gap: inherit; }
 .film-links { gap: 23px; margin-top: 19px; color: var(--mist); font-size: 14px; flex-wrap: wrap; }
 .transcript { margin-top: 17px; border-top: 1px solid #33516d; }
 summary {
