@@ -129,7 +129,8 @@ function enableChapters() {
   function cue(seconds, play, align = "nearest") {
     start.hidden = true;
     movie.controls = true;
-    pendingTime = seconds;
+    // A fresh load starts at zero. Seeking there on loadedmetadata can stall playback.
+    pendingTime = movie.readyState === 0 && seconds === 0 ? null : seconds;
     if (movie.readyState === 0) movie.load();
     else seekWhenReady();
     if (play) {
