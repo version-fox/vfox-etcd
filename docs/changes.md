@@ -4,7 +4,7 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
-## Unreleased
+## 0.2.7 (2026-12-27)
 
 - An etcd tag without a GitHub release, such as `3.8.0-alpha.0` or `3.3.16`, now stops installation with a missing-release message before any checksum request or source build.
 - etcd 3.4.15 installs on macOS and Windows amd64 using the plugin's pinned checksums for the two ZIPs omitted from `SHA256SUMS`.

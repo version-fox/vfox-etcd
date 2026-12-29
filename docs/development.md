@@ -67,7 +67,7 @@ Translate the sentences, and keep the commands and the code blocks the same. Eac
 
 ## Changes
 
-Every user-visible change adds a line to `docs/changes.md` and to `docs/zh-CN/changes.md`, under `## Unreleased` above the newest release. Maintainers rename that heading to the version and date when they release.
+Every user-visible change adds a line to `docs/changes.md` and to `docs/zh-CN/changes.md`, under `## Unreleased` above the newest release. Before running the release workflow or pushing a version tag, replace that heading in both files with the version and date, for example `## 0.2.7 (2026-12-27)`. The workflow stops unless the first headings match each other and the version being published.
 
 ## License headers
 
