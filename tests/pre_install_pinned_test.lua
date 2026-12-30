@@ -77,6 +77,21 @@ assert(string.find(output, "SHA-256 pinned in this plugin", 1, true), output)
 publish("0.4.9", PUBLISHED .. "  etcd-v0.4.9-darwin-amd64.zip\n")
 info = install("0.4.9")
 assert(info.sha256 == PINNED, tostring(info.sha256))
+
+-- A malformed or ambiguous entry is not an omitted entry, even when we have a pin.
+local name = "etcd-v0.4.9-linux-amd64.tar.gz"
+local line = string.rep("AB", 32) .. " *" .. name .. "\r\n"
+publish("0.4.9", line)
+assert(install("0.4.9").sha256 == string.rep("ab", 32))
+for _, body in ipairs({
+    PUBLISHED:sub(2) .. "  " .. name,
+    string.rep("g", 64) .. "  " .. name,
+    PUBLISHED .. "  " .. name .. " extra",
+    line .. PUBLISHED .. "  " .. BASE .. "0.4.9/" .. name,
+}) do
+    publish("0.4.9", body)
+    assert(string.find(failure("0.4.9"), "SHA256SUMS", 1, true))
+end
 answers[BASE .. "0.4.9/SHA256SUMS"] = nil
 
 -- A release with no pinned archive, such as 0.1.0, which has no linux-amd64 archive, refuses the install. The hook

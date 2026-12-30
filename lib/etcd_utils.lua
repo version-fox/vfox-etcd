@@ -196,12 +196,22 @@ function etcd_utils.get_sha256sums(version, file_name)
     local before = etcd_utils.is_before_checksums(version)
     local resp = fetch(url, before and 404 or nil)
     if resp.status_code ~= 404 then
-        for line in string.gmatch(resp.body, "[^\n]+") do
-            local checksum, name = string.match(line, "^(%x+)%s+%*?(%S+)")
-            -- Some releases name each archive by its download URL rather than by its file name.
-            if name ~= nil and string.match(name, "([^/]+)$") == file_name then
-                return checksum, "published"
+        local published
+        for line in string.gmatch(resp.body, "[^\r\n]+") do
+            local checksum, name = line:match("^%s*(%x+)%s+%*?(%S+)%s*$")
+            if not checksum or #checksum ~= 64 then
+                error("invalid SHA-256 entry in " .. url)
             end
+            -- Some releases name each archive by its download URL rather than by its file name.
+            if string.match(name, "([^/]+)$") == file_name then
+                if published then
+                    error("duplicate entries for " .. file_name .. " in " .. url)
+                end
+                published = checksum:lower()
+            end
+        end
+        if published then
+            return published, "published"
         end
     end
     local pinned = pinned_checksum(version, file_name)

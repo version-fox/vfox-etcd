@@ -21,8 +21,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: gomod
     directory: "/tests/e2e"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

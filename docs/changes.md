@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+- Installation stops if `SHA256SUMS` contains a malformed entry or lists the requested archive more than once, even when the plugin has a pinned checksum for it.
+
 ## 0.2.7 (2026-12-27)
 
 - An etcd tag without a GitHub release, such as `3.8.0-alpha.0` or `3.3.16`, now stops installation with a missing-release message before any checksum request or source build.
