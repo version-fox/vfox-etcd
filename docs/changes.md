@@ -4,9 +4,9 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
-## Unreleased
+## 0.2.8 (2026-12-30)
 
-- Installation stops if `SHA256SUMS` contains a malformed entry or lists the requested archive more than once, even when the plugin has a pinned checksum for it.
+- The plugin now checks the entire `SHA256SUMS` file before accepting a checksum. Installation stops if any entry is malformed or the requested archive appears more than once. A pinned SHA-256 can still cover a missing entry for a known older archive, but cannot override an invalid or duplicate entry.
 
 ## 0.2.7 (2026-12-27)
 
