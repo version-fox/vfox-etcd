@@ -31,9 +31,9 @@ local function path_for(root)
     return keys[1].value
 end
 
--- A system install linked as its prefix keeps its binaries in bin.
-present = { ["/usr/bin/etcd"] = true }
-assert(path_for("/usr") == "/usr/bin")
+-- A linked installation keeps its binaries in its own bin directory.
+present = { ["/opt/etcd/bin/etcd"] = true }
+assert(path_for("/opt/etcd") == "/opt/etcd/bin")
 
 -- A source build keeps them in etcd/bin.
 present = { ["/home/me/.vfox/sdks/etcd/v-3.4.32/etcd/bin/etcd"] = true }

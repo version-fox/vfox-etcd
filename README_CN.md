@@ -73,7 +73,7 @@ mise install etcd@3.5.12
 
 ## 使用已安装的 etcd
 
-如果机器上已经通过包管理器、Homebrew、Scoop 或手动安装的方式装好了 etcd，`vfox link --detect etcd` 会直接接管它，而不会再下载一份。它需要 vfox 1.1.0 或更高版本：
+如果 etcd 有独立的安装目录，`vfox link --detect etcd` 可以直接使用它，无需再下载一份。在 Linux 和 macOS 上，检测会跳过 `/usr/bin` 等共享目录。对于 Homebrew 安装，插件会查找 etcd 专属目录，避免链接整个 Homebrew。该功能需要 vfox 1.1.0 或更高版本：
 
 ```bash
 vfox link --detect etcd

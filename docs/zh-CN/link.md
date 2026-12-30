@@ -2,7 +2,7 @@
 
 [中文](link.md) | [English](../link.md)
 
-如果机器上已经装有 etcd，`vfox link --detect etcd` 会直接将其纳入管理，而不再下载另一份副本。该功能需要 vfox 1.1.0 或更高版本（可通过 `vfox --version` 查看）：
+如果 etcd 有独立的安装目录，`vfox link --detect etcd` 可以直接使用它，无需再下载一份。该功能需要 vfox 1.1.0 或更高版本（可通过 `vfox --version` 查看）：
 
 ```bash
 vfox link --detect etcd
@@ -18,12 +18,12 @@ vfox link --detect etcd -y
 
 ## 查找位置
 
-插件会先检查 `PATH` 中的每个目录，然后检查各系统的常见位置。只有当某个目录中包含 `etcd` 可执行文件（Windows 上为 `etcd.exe`），且该文件执行 `--version` 时能打印出版本（例如 `etcd Version: 3.5.12`，或标签形式的 `v0.3.0`）时，这个目录才会被计入。
+插件会先检查 `PATH`，然后检查各系统的常见位置。只有当某个目录中包含 `etcd` 可执行文件（Windows 上为 `etcd.exe`），且该文件执行 `--version` 时能打印出版本（例如 `etcd Version: 3.5.12`，或标签形式的 `v0.3.0`）时，这个目录才会被计入。
 
 | 来源 | 插件查找的位置 | 名称后缀 |
 | --- | --- | --- |
-| `PATH` | `PATH` 中的每个目录 | 依位置决定，见下文 |
-| Linux 和 macOS | `/usr/bin`、`/usr/local/bin`、`/opt/homebrew/bin`、`/home/linuxbrew/.linuxbrew/bin` | `-system`、`-local`、`-brew` |
+| `PATH` | `/opt/etcd/bin` 等安装目录 | 依位置决定，见下文 |
+| Linux 和 macOS 上的 Homebrew | `/opt/homebrew/opt/etcd/bin`、`/usr/local/opt/etcd/bin`、`/home/linuxbrew/.linuxbrew/opt/etcd/bin` | `-brew` |
 | Windows | `%ProgramFiles%\etcd`、`%ProgramFiles(x86)%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
@@ -38,18 +38,19 @@ vfox link --detect etcd -y
 
 ## 名称
 
-名称的格式为 `<version>-<source>`，例如 `3.5.12-system` 或 `3.8.0-alpha.0-brew`。`vfox use` 通过该名称选择已链接的版本：
+名称的格式为 `<version>-<source>`，例如 `3.5.12-opt` 或 `3.8.0-alpha.0-brew`。`vfox use` 通过该名称选择已链接的版本：
 
 ```bash
-vfox use -g etcd@3.5.12-system
+vfox use -g etcd@3.5.12-opt
 ```
 
-如果两个安装会得到相同的名称，则先找到的那个会使用该名称，并且 `PATH` 优先于固定目录。来源不同的安装会得到不同的名称：同一版本位于 `/usr/bin` 和 `/usr/local/bin` 下时，会得到 `3.5.12-system` 和 `3.5.12-local`。若两个副本的来源相同（例如两个位于 `PATH` 中的目录），它们都会得到 `3.5.12-path`，只会列出先找到的那个。
+如果两个安装会得到相同的名称，插件只列出先找到的那个，且 `PATH` 优先于固定目录。同一版本位于 `/opt/etcd/bin` 和 `/usr/local/etcd/bin` 下时，会得到两个名称：`3.5.12-opt` 和 `3.5.12-local`。
 
 ## 不计入的内容
 
 插件会跳过以下内容：
 
+- Linux 和 macOS 上的 `/`、`/usr`、`/usr/local`、`/opt/homebrew`、`/home/linuxbrew/.linuxbrew`，这些目录下共享的 `bin` 和 `sbin` 目录，以及指向上述目录的符号链接；
 - vfox 自己的 etcd 安装和链接，包括 `.vfox` 或旧版 `.version-fox` 目录下的会话、项目和全局链接，以及 `VFOX_HOME/sdks` 和 `VFOX_HOME/cache` 下的 etcd；
 - shim 目录，例如版本管理器加入 `PATH` 的那些目录，因为 shim 只会转发到其他位置的安装；
 - 不会打印 etcd 版本的可执行文件；
@@ -57,20 +58,24 @@ vfox use -g etcd@3.5.12-system
 
 ## 手动链接目录
 
-当 `--detect` 没有找到某个安装时，请自行链接。路径可以是包含 `bin` 的目录（其中有 `etcd`），也可以是根目录下直接包含 `etcd` 或 `etcd.exe` 的目录：
+**只链接 etcd 专用目录。** 如果链接 `/usr`，选择该版本时就会把整个 `/usr/bin` 放到 `PATH` 最前面，导致系统里的其他命令优先于你自己的同名工具。如果发行版只提供 `/usr/bin/etcd`，可以直接使用它，或通过 `vfox install etcd@3.5.12` 单独安装一份。
+
+对于搜索范围之外的安装，可以链接其 `bin` 目录的上级目录，或直接包含 `etcd` 或 `etcd.exe` 的目录：
 
 ```bash
-vfox link etcd@3.5.12-system /usr
-vfox use -g etcd@3.5.12-system
+vfox link etcd@3.5.12-opt /opt/etcd-3.5.12
+vfox use -g etcd@3.5.12-opt
 ```
 
 已链接的名称可以通过 `--force` 改为指向其他位置：
 
 ```bash
-vfox link --force etcd@3.5.12-system /usr/local
+vfox link --force etcd@3.5.12-opt /opt/tools/etcd-3.5.12
 ```
 
 `--force` 绝不会替换 vfox 安装的版本，请先卸载该版本。
+
+更新插件会保留已有链接。如果 `vfox list etcd` 显示某个版本链接到了共享目录，可以用 `vfox uninstall etcd@<linked-name>` 只移除该链接。
 
 ## 系统安装
 

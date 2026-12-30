@@ -86,7 +86,7 @@ The build is only complete when its binary links the gofail runtime, which the p
 
 ## `vfox link --detect` does nothing or is unknown
 
-Detection needs vfox 1.1.0 or later. Check with `vfox --version` and upgrade vfox. If no installation is found, see the list in [link.md](link.md): an etcd outside those places can still be linked by hand with `vfox link`.
+Detection needs vfox 1.1.0 or later. Check with `vfox --version`. On Linux and macOS, detection skips shared directories such as `/usr/bin` so other tools keep their place on `PATH`. If etcd has its own directory, you can [link it by hand](link.md). Otherwise, use the system command directly or install a separate version with vfox.
 
 ## `etcd 3.5.5 has no failpoint build: its Makefile has no gofail target, so the build cannot run it. Pick a release that has one, such as 3.5.12, or unset BUILD_WITH_FAILPOINT to install the official build.`
 

@@ -27,6 +27,9 @@ local function fake(binaries, versions)
         exists = function(path)
             return binaries[path] ~= nil
         end,
+        resolve = function(dir)
+            return dir
+        end,
         probe = function(binary)
             table.insert(probed, binary)
             return versions[binary]
@@ -47,25 +50,30 @@ end
 -- manages (sdks/etcd and cache/etcd under its home) is never probed.
 local env = {
     HOME = "/home/me",
-    PATH = "/usr/local/bin:/usr/bin:/home/me/tools/bin:/home/me/.vfox/sdks/etcd-tools/bin:/usr/bin/"
+    PATH = "/usr/local/etcd/bin:/usr/lib/etcd/bin:/home/me/tools/bin:/home/me/.vfox/sdks/etcd-tools/bin"
+        .. ":/usr/lib/etcd/bin/"
         .. ":/home/me/.vfox/cache/etcd/v-3.5.12/etcd-3.5.12/bin:/home/me/.vfox/sdks/etcd/v-3.5.12/bin"
         .. ":/home/me/.local/share/mise/shims",
 }
 local options, probed = fake({
-    ["/usr/local/bin/etcd"] = true,
-    ["/usr/bin/etcd"] = true,
+    ["/usr/local/etcd/bin/etcd"] = true,
+    ["/usr/lib/etcd/bin/etcd"] = true,
     ["/home/me/tools/bin/etcd"] = true,
     ["/home/me/.vfox/sdks/etcd-tools/bin/etcd"] = true,
     ["/home/me/.vfox/cache/etcd/v-3.5.12/etcd-3.5.12/bin/etcd"] = true,
     ["/home/me/.vfox/sdks/etcd/v-3.5.12/bin/etcd"] = true,
     ["/home/me/.local/share/mise/shims/etcd"] = true,
-    ["/opt/homebrew/bin/etcd"] = true,
+    ["/opt/homebrew/opt/etcd/bin/etcd"] = true,
+    ["/usr/local/opt/etcd/bin/etcd"] = true,
+    ["/home/linuxbrew/.linuxbrew/opt/etcd/bin/etcd"] = true,
 }, {
-    ["/usr/local/bin/etcd"] = "3.4.32",
-    ["/usr/bin/etcd"] = "3.5.12",
+    ["/usr/local/etcd/bin/etcd"] = "3.4.32",
+    ["/usr/lib/etcd/bin/etcd"] = "3.5.12",
     ["/home/me/tools/bin/etcd"] = "3.5.12",
     ["/home/me/.vfox/sdks/etcd-tools/bin/etcd"] = "3.6.0",
-    ["/opt/homebrew/bin/etcd"] = "3.8.0-alpha.0",
+    ["/opt/homebrew/opt/etcd/bin/etcd"] = "3.8.0-alpha.0",
+    ["/usr/local/opt/etcd/bin/etcd"] = "3.5.12",
+    ["/home/linuxbrew/.linuxbrew/opt/etcd/bin/etcd"] = "3.6.0",
 })
 options.os = "linux"
 options.getenv = function(name)
@@ -74,11 +82,12 @@ end
 local found = detect.find_all(options)
 assert(
     names(found)
-        == "3.4.32-local /usr/local; 3.5.12-system /usr; 3.5.12-path /home/me/tools; "
-            .. "3.6.0-path /home/me/.vfox/sdks/etcd-tools; 3.8.0-alpha.0-brew /opt/homebrew",
+        == "3.4.32-local /usr/local/etcd; 3.5.12-system /usr/lib/etcd; 3.5.12-path /home/me/tools; "
+            .. "3.6.0-path /home/me/.vfox/sdks/etcd-tools; 3.8.0-alpha.0-brew /opt/homebrew/opt/etcd; "
+            .. "3.5.12-brew /usr/local/opt/etcd; 3.6.0-brew /home/linuxbrew/.linuxbrew/opt/etcd",
     names(found)
 )
-assert(found[2].note == "/usr/bin/etcd", found[2].note)
+assert(found[2].note == "/usr/lib/etcd/bin/etcd", found[2].note)
 for _, binary in ipairs(probed) do
     assert(binary ~= "/home/me/.local/share/mise/shims/etcd", "shims are not probed")
     assert(binary ~= "/home/me/.vfox/sdks/etcd/v-3.5.12/bin/etcd", "vfox installs are not probed")
@@ -86,10 +95,10 @@ for _, binary in ipairs(probed) do
 end
 
 -- A binary that does not report an etcd version is left out.
-options = fake({ ["/usr/bin/etcd"] = true }, {})
+options = fake({ ["/opt/etcd/bin/etcd"] = true }, {})
 options.os = "linux"
 options.getenv = function(name)
-    return name == "PATH" and "/usr/bin" or nil
+    return name == "PATH" and "/opt/etcd/bin" or nil
 end
 assert(#detect.find_all(options) == 0, "no version, no installation")
 
@@ -134,9 +143,7 @@ options.getenv = function(name)
 end
 assert(#detect.find_all(options) == 0, "vfox installs are skipped")
 
--- Session, project and legacy user links can point at an installed etcd. A separate
--- VFOX_HOME only changes the shared directories, not these user/project links.
-local function check_managed_paths(os_type, env, dirs, unmanaged)
+local function check_skipped_paths(os_type, env, dirs, unmanaged)
     local separator = os_type == "windows" and "\\" or "/"
     local path_separator = os_type == "windows" and ";" or ":"
     local binary = os_type == "windows" and "etcd.exe" or "etcd"
@@ -161,7 +168,43 @@ local function check_managed_paths(os_type, env, dirs, unmanaged)
     assert(#result == 1 and result[1].note == unmanaged_binary, names(result))
 end
 
-check_managed_paths("linux", { HOME = "/home/me", VFOX_HOME = "/mnt/sdk/" }, {
+-- Linking a shared directory would put all its commands ahead of the user's own tools.
+check_skipped_paths("linux", {}, {
+    "/",
+    "/bin",
+    "/sbin",
+    "/usr",
+    "/usr/bin",
+    "/usr/sbin",
+    "/usr/local",
+    "/usr/local/bin",
+    "/usr/local/sbin",
+    "/usr//local/bin",
+    "/home/linuxbrew/.linuxbrew",
+    "/home/linuxbrew/.linuxbrew/bin",
+    "/home/linuxbrew/.linuxbrew/sbin",
+}, "/usr/local/etcd/bin")
+check_skipped_paths("darwin", {}, {
+    "/usr/local/bin",
+    "/opt/homebrew",
+    "/opt/homebrew/bin",
+    "/opt/homebrew/sbin",
+}, "/opt/homebrew/Cellar/etcd/3.5.12/bin")
+
+-- A directory symlink can put the same shared commands on PATH under an unrelated name.
+options, probed = fake({ ["/home/me/bin/etcd"] = true }, { ["/home/me/bin/etcd"] = "3.5.12" })
+options.os = "linux"
+options.getenv = function(name)
+    return name == "PATH" and "/home/me/bin" or nil
+end
+options.resolve = function()
+    return "/usr/bin"
+end
+assert(#detect.find_all(options) == 0 and #probed == 0, "a link to /usr/bin is shared too")
+
+-- Session, project and legacy user links can point at an installed etcd. A separate
+-- VFOX_HOME only changes the shared directories, not these user/project links.
+check_skipped_paths("linux", { HOME = "/home/me", VFOX_HOME = "/mnt/sdk/" }, {
     "/home/me/.vfox/sdks/etcd",
     "/home/me/.version-fox/sdks/etcd",
     "/home/me/.vfox/tmp/20261223-42/etcd",
@@ -170,7 +213,7 @@ check_managed_paths("linux", { HOME = "/home/me", VFOX_HOME = "/mnt/sdk/" }, {
     "/mnt/sdk/cache/etcd/v-3.5.12/etcd-3.5.12",
 }, "/projects/game/.vfox/sdks/etcd-tools")
 
-check_managed_paths("windows", { USERPROFILE = "C:\\Users\\me", VFOX_HOME = "D:\\vfox-sdk\\" }, {
+check_skipped_paths("windows", { USERPROFILE = "C:\\Users\\me", VFOX_HOME = "D:\\vfox-sdk\\" }, {
     "C:\\Users\\me\\.VFOX\\sdks\\etcd",
     "C:\\Users\\me\\.version-fox\\tmp\\20261223-42\\etcd",
     "C:\\Projects\\game\\.vfox\\sdks\\etcd",

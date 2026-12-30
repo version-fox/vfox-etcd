@@ -2,7 +2,7 @@
 
 [中文](zh-CN/link.md) | [English](link.md)
 
-If etcd is already on the machine, `vfox link --detect etcd` adopts it instead of downloading another copy. It needs vfox 1.1.0 or later (`vfox --version`):
+If etcd has its own installation directory, `vfox link --detect etcd` can use it without downloading another copy. It needs vfox 1.1.0 or later (`vfox --version`):
 
 ```bash
 vfox link --detect etcd
@@ -18,12 +18,12 @@ A linked version is a symlink to the installation. Nothing is copied, the instal
 
 ## Where it looks
 
-The plugin checks every directory on `PATH` first, then the usual places for each system. A directory counts when it holds an `etcd` binary (`etcd.exe` on Windows) that prints its version for `--version`, such as `etcd Version: 3.5.12` or the tag `v0.3.0`.
+The plugin checks `PATH` first, then the usual places for each system. A directory counts when it holds an `etcd` binary (`etcd.exe` on Windows) that prints its version for `--version`, such as `etcd Version: 3.5.12` or the tag `v0.3.0`.
 
 | Source | Where the plugin looks | Name suffix |
 | --- | --- | --- |
-| `PATH` | Every directory on `PATH` | by location, as below |
-| Linux and macOS | `/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin`, `/home/linuxbrew/.linuxbrew/bin` | `-system`, `-local`, `-brew` |
+| `PATH` | Installation directories such as `/opt/etcd/bin` | by location, as below |
+| Homebrew on Linux and macOS | `/opt/homebrew/opt/etcd/bin`, `/usr/local/opt/etcd/bin`, `/home/linuxbrew/.linuxbrew/opt/etcd/bin` | `-brew` |
 | Windows | `%ProgramFiles%\etcd`, `%ProgramFiles(x86)%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
@@ -38,18 +38,19 @@ For a directory on `PATH`, or one of the places above, the suffix comes from whe
 
 ## Names
 
-The name is `<version>-<source>`, such as `3.5.12-system` or `3.8.0-alpha.0-brew`. `vfox use` selects a linked version by that name:
+The name is `<version>-<source>`, such as `3.5.12-opt` or `3.8.0-alpha.0-brew`. `vfox use` selects a linked version by that name:
 
 ```bash
-vfox use -g etcd@3.5.12-system
+vfox use -g etcd@3.5.12-opt
 ```
 
-If two installations would get the same name, the first one found wins, and `PATH` comes before the fixed directories. An installation from a different source gets a different name: the same version under `/usr/bin` and under `/usr/local/bin` gets `3.5.12-system` and `3.5.12-local`. Two copies from the same source, such as two directories on `PATH`, both get `3.5.12-path`, and only the first is listed.
+If two installations would get the same name, the first one found wins, and `PATH` comes before the fixed directories. The same version under `/opt/etcd/bin` and `/usr/local/etcd/bin` gets two names: `3.5.12-opt` and `3.5.12-local`.
 
 ## What is left out
 
 The plugin skips:
 
+- on Linux and macOS, `/`, `/usr`, `/usr/local`, `/opt/homebrew`, `/home/linuxbrew/.linuxbrew`, their shared `bin` and `sbin` directories, and symlinks to those directories,
 - vfox's own etcd installations and links under `.vfox` or the older `.version-fox` directory (including session, project and global links), and etcd under `VFOX_HOME/sdks` or `VFOX_HOME/cache`,
 - shim directories, such as the ones version managers put on `PATH`, because a shim only forwards to an installation somewhere else,
 - a binary that does not print an etcd version,
@@ -57,20 +58,24 @@ The plugin skips:
 
 ## Link a directory by hand
 
-When `--detect` does not find an installation, link it yourself. The path is the directory that contains `bin` (with `etcd` in it), or the directory that holds `etcd` or `etcd.exe` at its root:
+**Link only a directory dedicated to etcd.** Linking `/usr` would put all of `/usr/bin` first on `PATH` when you select the version. Unrelated commands could then override your own tools. If your distribution only provides `/usr/bin/etcd`, use it directly or install a separate copy with `vfox install etcd@3.5.12`.
+
+For an installation outside the search locations, link the parent of its `bin` directory or the directory that holds `etcd` or `etcd.exe` at its root:
 
 ```bash
-vfox link etcd@3.5.12-system /usr
-vfox use -g etcd@3.5.12-system
+vfox link etcd@3.5.12-opt /opt/etcd-3.5.12
+vfox use -g etcd@3.5.12-opt
 ```
 
 A name that is already linked can be pointed somewhere else with `--force`:
 
 ```bash
-vfox link --force etcd@3.5.12-system /usr/local
+vfox link --force etcd@3.5.12-opt /opt/tools/etcd-3.5.12
 ```
 
 `--force` never replaces a version vfox installed. Uninstall that version first.
+
+Updating the plugin leaves existing links in place. If `vfox list etcd` shows a link to a shared directory, remove just that link with `vfox uninstall etcd@<linked-name>`.
 
 ## System installations
 

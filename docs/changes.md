@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+- On Linux and macOS, `vfox link --detect etcd` skips shared system and Homebrew directories so selecting etcd does not move unrelated commands to the front of `PATH`. It still finds Homebrew's own etcd directory. See [link.md](link.md) for existing links.
+
 ## 0.2.8 (2026-12-30)
 
 - The plugin now checks the entire `SHA256SUMS` file before accepting a checksum. Installation stops if any entry is malformed or the requested archive appears more than once. A pinned SHA-256 can still cover a missing entry for a known older archive, but cannot override an invalid or duplicate entry.

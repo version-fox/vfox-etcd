@@ -16,14 +16,21 @@ local etcd_utils = require("etcd_utils")
 
 local detect = {}
 
--- Where package managers put etcd on Unix-like systems. PATH is searched first, so an
--- installation the user runs wins over one that only sits in these directories.
-local UNIX_DIRS = {
-    "/usr/bin",
-    "/usr/local/bin",
-    "/opt/homebrew/bin",
-    "/home/linuxbrew/.linuxbrew/bin",
+local BREW_PREFIXES = { "/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew" }
+-- vfox prepends the entire linked bin directory to PATH, including unrelated commands.
+local SHARED_DIRS = {
+    ["/"] = true,
+    ["/bin"] = true,
+    ["/sbin"] = true,
+    ["/usr"] = true,
+    ["/usr/bin"] = true,
+    ["/usr/sbin"] = true,
 }
+for _, prefix in ipairs(BREW_PREFIXES) do
+    SHARED_DIRS[prefix] = true
+    SHARED_DIRS[prefix .. "/bin"] = true
+    SHARED_DIRS[prefix .. "/sbin"] = true
+end
 
 --- Returns the directories to probe, most relevant first. Duplicates are removed by the caller.
 --- @param os_type string
@@ -51,8 +58,8 @@ function detect.candidate_dirs(os_type, getenv)
             table.insert(dirs, home .. "\\scoop\\apps\\etcd\\current")
         end
     else
-        for _, dir in ipairs(UNIX_DIRS) do
-            table.insert(dirs, dir)
+        for _, prefix in ipairs(BREW_PREFIXES) do
+            table.insert(dirs, prefix .. "/opt/etcd/bin")
         end
     end
     return dirs
@@ -76,8 +83,30 @@ local function strip_trailing(dir)
     return stripped
 end
 
--- The directory that vfox links: bin's parent for /usr/bin, so PATH gets /usr/bin back, and the
--- directory itself for an archive, whose binaries sit at its root.
+-- Check the directory behind a symlink, but link the original path so a Homebrew opt link tracks upgrades.
+local function physical_dir(dir)
+    if io.popen == nil then
+        return nil
+    end
+    local handle = io.popen("CDPATH= cd -P -- " .. etcd_utils.shell_quote(dir) .. " 2>/dev/null && pwd -P", "r")
+    if handle == nil then
+        return nil
+    end
+    local path = handle:read("*l")
+    handle:close()
+    return path
+end
+
+local function can_link_unix_dir(dir, resolve)
+    local key = string.gsub(dir, "/+", "/")
+    if SHARED_DIRS[key] then
+        return false
+    end
+    local target = resolve(dir)
+    return target ~= nil and not SHARED_DIRS[target]
+end
+
+-- Link bin's parent for a dedicated install, or the directory itself for a flat archive.
 local function prefix_of(dir)
     local parent = string.match(dir, "^(.*)[/\\]bin$")
     if parent == nil or parent == "" then
@@ -118,7 +147,7 @@ local function is_managed(dir, os_type, getenv)
 end
 
 local function is_homebrew(dir)
-    for _, marker in ipairs({ "/homebrew/", "linuxbrew", "/Cellar/" }) do
+    for _, marker in ipairs({ "/homebrew/", "linuxbrew", "/Cellar/", "/usr/local/opt/etcd/" }) do
         if string.find(dir, marker, 1, true) then
             return true
         end
@@ -147,7 +176,7 @@ local function source_of(dir, os_type, getenv)
     if string.sub(dir, 1, 10) == "/usr/local" then
         return "local"
     end
-    if string.sub(dir, 1, 4) == "/usr" or dir == "/bin" or dir == "/sbin" then
+    if string.sub(dir, 1, 4) == "/usr" then
         return "system"
     end
     if string.sub(dir, 1, 5) == "/opt/" then
@@ -158,13 +187,14 @@ end
 
 --- Finds etcd installations that are on this machine and that vfox did not install. Each result is
 --- named <version>-<source>, such as 3.5.12-system or 3.5.12-brew, and the first one of a name wins.
---- @param options table|nil os, getenv, exists and probe replace the host's values; the tests use them
+--- @param options table|nil os, getenv, exists, resolve and probe replace the host's values for tests
 --- @return table list of { version = name, path = prefix, note = binary }
 function detect.find_all(options)
     options = options or {}
     local os_type = options.os or RUNTIME.osType
     local getenv = options.getenv or os.getenv
     local exists = options.exists or etcd_utils.file_exists
+    local resolve = options.resolve or physical_dir
     local probe = options.probe or function(binary)
         return etcd_utils.probe_version(binary, os_type)
     end
@@ -180,7 +210,7 @@ function detect.find_all(options)
         if not seen_dirs[key] and not is_managed(dir, os_type, getenv) then
             seen_dirs[key] = true
             local binary = dir .. separator .. binary_name
-            if exists(binary) then
+            if exists(binary) and (windows or can_link_unix_dir(dir, resolve)) then
                 local version = probe(binary)
                 if version ~= nil then
                     local name = version .. "-" .. source_of(dir, os_type, getenv)

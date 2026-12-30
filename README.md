@@ -73,7 +73,7 @@ mise install etcd@3.5.12
 
 ## Use an etcd that is already installed
 
-If etcd is already on the machine, from a package manager, Homebrew, Scoop or a manual install, `vfox link --detect etcd` adopts it instead of downloading another copy. It needs vfox 1.1.0 or later:
+If etcd has its own installation directory, `vfox link --detect etcd` can use it without downloading another copy. On Linux and macOS, detection skips shared directories such as `/usr/bin` and looks for Homebrew's etcd formula instead of linking all of Homebrew. It needs vfox 1.1.0 or later:
 
 ```bash
 vfox link --detect etcd

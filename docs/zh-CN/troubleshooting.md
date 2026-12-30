@@ -86,7 +86,7 @@ BUILD_WITH_FAILPOINT=yes vfox install etcd@3.5.12
 
 ## `vfox link --detect` 没有作用或不被识别
 
-检测功能需要 vfox 1.1.0 或更高版本。请使用 `vfox --version` 检查版本，并升级 vfox。如果没有找到任何安装，请参阅 [link.md](link.md) 中的列表：不在这些位置的 etcd 仍然可以通过 `vfox link` 手动链接。
+检测功能需要 vfox 1.1.0 或更高版本，请使用 `vfox --version` 检查版本。在 Linux 和 macOS 上，检测会跳过 `/usr/bin` 等共享目录，以免改变其他工具在 `PATH` 中的优先级。如果 etcd 有独立目录，可以[手动链接](link.md)。否则，请直接使用系统命令或通过 vfox 单独安装一个版本。
 
 ## `etcd 3.5.5 has no failpoint build: its Makefile has no gofail target, so the build cannot run it. Pick a release that has one, such as 3.5.12, or unset BUILD_WITH_FAILPOINT to install the official build.`
 
