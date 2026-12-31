@@ -21,6 +21,8 @@ Every script activates vfox before it selects a version, because `vfox use` refu
 
 ## Running them
 
+On Windows, run the `mise` suite from an elevated shell on a disposable machine with a trusted checkout. It uses `icacls /setowner` to make Administrators the owner of a temporary Chocolatey root. It does not change the system installation.
+
 ```bash
 cd tests/e2e
 

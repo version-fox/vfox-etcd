@@ -36,13 +36,26 @@ for _, prefix in ipairs(BREW_PREFIXES) do
     SHARED_DIRS[prefix .. "/sbin"] = true
 end
 
--- Compares paths the way the platform does: Windows ignores case and accepts both slashes.
+-- Compare drive paths by their Windows spelling, including when a PATH entry
+-- uses a device prefix, repeated separators or dot segments. Leave UNC roots intact.
 local function normalize(path, windows)
     local result = string.gsub(path, "\\", "/")
-    if windows then
-        result = string.lower(result)
+    if not windows then
+        return result
     end
-    return result
+    result = result:lower():gsub("^//[?.]/(%a:/)", "%1")
+    if not result:match("^%a:/") then
+        return result
+    end
+    local parts = {}
+    for part in result:sub(4):gmatch("[^/]+") do
+        if part == ".." then
+            table.remove(parts)
+        elseif part ~= "." then
+            table.insert(parts, part)
+        end
+    end
+    return result:sub(1, 3) .. table.concat(parts, "/")
 end
 
 -- Drops trailing slashes, but keeps a bare root such as "/".
@@ -57,7 +70,7 @@ end
 -- Never resolve a configured data directory relative to the current project or
 -- let it introduce another PATH entry. cmd expands % and ! even inside quotes.
 local function data_root(path, windows)
-    if not path or path:find("%c") or (normalize(path, windows) .. "/"):find("/../", 1, true) then
+    if not path or path:find("%c") or (path .. "/"):find("[/\\]%.%.[/\\]") then
         return nil
     end
     if windows then
@@ -125,6 +138,7 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
     local windows = os_type == "windows"
     local sep = windows and "\\" or "/"
     local fixed, sources = {}, {}
+    local chocolatey_dir
     if windows then
         for _, name in ipairs({ "ProgramFiles", "ProgramFiles(x86)" }) do
             local root = getenv(name)
@@ -134,9 +148,9 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
         end
         local program_data = data_root(getenv("ProgramData"), true)
         if program_data then
-            local dir = program_data .. "\\etcd"
-            table.insert(fixed, dir)
-            sources[normalize(dir, true)] = "system"
+            chocolatey_dir = program_data .. "\\etcd"
+            table.insert(fixed, chocolatey_dir)
+            sources[normalize(chocolatey_dir, true)] = "system"
         end
         local home = getenv("USERPROFILE")
         if home ~= nil and home ~= "" then
@@ -191,6 +205,10 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
     for entry in string.gmatch(getenv("PATH") or "", "[^" .. separator .. "]+") do
         local dir = etcd_utils.trim((string.gsub(entry, '"', "")))
         local key = normalize(strip_trailing(dir), windows)
+        if sources[key] == "system" then
+            -- Probe the exact path whose owner we check, keeping its place in PATH.
+            dir = chocolatey_dir
+        end
         -- Even an active mise alias (3, 3.7, latest) must not become a moving link.
         for _, root in ipairs(roots) do
             if key:sub(1, #root) == root and not sources[key] then
@@ -349,8 +367,8 @@ local function source_of(dir, os_type, getenv)
             return "scoop"
         end
         for _, name in ipairs({ "ProgramFiles", "ProgramFiles(x86)" }) do
-            local root = getenv(name)
-            if root ~= nil and root ~= "" and string.sub(normalized, 1, #root) == normalize(root, true) then
+            local root = normalize(getenv(name) or "", true)
+            if root ~= "" and string.sub(normalized, 1, #root) == root then
                 return "system"
             end
         end

@@ -129,7 +129,7 @@ func TestMiseE2E(t *testing.T) {
 				checkSkipped := func(reason string) {
 					t.Helper()
 					output := common.RunOK(t, home, env, vfox, "link", "--detect", "etcd", "-y")
-					if strings.Contains(common.StripANSI(output), "etcd@"+etcdVersion+"-system") {
+					if strings.Contains(common.StripANSI(output), "etcd@"+etcdVersion+"-") {
 						t.Fatalf("detected %s: %s", reason, output)
 					}
 				}
@@ -143,6 +143,10 @@ func TestMiseE2E(t *testing.T) {
 				icacls := filepath.Join(os.Getenv("SystemRoot"), "System32", "icacls.exe")
 				common.RunOK(t, home, env, icacls, root, "/setowner", "*S-1-5-32-544")
 				checkSkipped("a directory without a Chocolatey package")
+				// Use the raw spelling: filepath.Join would clean it before detection.
+				env["PATH"] = bin + ";" + env["ProgramData"] + `\\.\etcd`
+				checkSkipped("an unverified ProgramData directory on PATH")
+				env["PATH"] = bin
 				if err := os.Symlink(target, pkg); err != nil {
 					t.Fatal(err)
 				}

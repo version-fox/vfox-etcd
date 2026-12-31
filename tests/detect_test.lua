@@ -216,7 +216,16 @@ assert(#probed == 1 and probed[1] == plugin_root .. "/3.7.5/etcd", table.concat(
 
 -- A relative data directory would make the current project a source of executables.
 -- cmd expands %variables% even inside quotes. Unsafe roots must not reach a shell.
-for _, root in ipairs({ ".", "relative", "C:project", "C:\\%TEMP%", 'C:\\x" & other', "C:\\x\nother" }) do
+for _, root in ipairs({
+    ".",
+    "relative",
+    "/x/../data",
+    "C:project",
+    "C:\\x\\..",
+    "C:\\%TEMP%",
+    'C:\\x" & other',
+    "C:\\x\nother",
+}) do
     options = fake({}, {})
     options.os = root:match("^C:") and "windows" or "linux"
     options.getenv = function(name)
@@ -258,11 +267,23 @@ io.popen = function()
     }
 end
 local dir = [[D:\Program Data\etcd]]
-local exe = dir .. [[\etcd.exe]]
-local choco, probes = fake({ [exe] = true }, { [exe] = "3.7.5" })
+local spellings = {
+    [[D:\Program Data\\etcd]],
+    [[d:/program data/./.\Etcd\.]],
+    [[D:\Program Data\other\..\etcd]],
+    [[D:\..\Program Data\etcd]],
+    [[\\?\D:\Program Data\etcd]],
+    dir,
+}
+local files, versions = {}, {}
+for _, path in ipairs(spellings) do
+    local exe = path .. [[\etcd.exe]]
+    files[exe], versions[exe] = true, "3.7.5"
+end
+local choco, probes = fake(files, versions)
 choco.os = "windows"
 choco.getenv = function(name)
-    return name == "PATH" and dir or windows_env[name]
+    return name == "PATH" and table.concat(spellings, ";") or windows_env[name]
 end
 for _, values in ipairs({
     {}, -- no package or no access to the owner information
@@ -271,10 +292,11 @@ for _, values in ipairs({
     { other, other, other, other },
 }) do
     owners = table.concat(values, " ")
-    assert(#detect.find_all(choco) == 0 and #probes == 0, "probed an untrusted Chocolatey installation: " .. owners)
+    assert(#detect.find_all(choco) == 0 and #probes == 0, "untrusted Chocolatey probe: " .. table.concat(probes, "; "))
 end
 owners = table.concat({ system, installer, admin, system }, " ")
 assert(names(detect.find_all(choco)) == "3.7.5-system " .. dir)
+assert(#probes == 1, "equivalent PATH entries must share one probe")
 owners = table.concat({ admin, installer, installer, installer }, " ") .. "\r\n"
 options = fake({
     ["C:\\tools\\etcd\\bin\\etcd.exe"] = true,

@@ -21,6 +21,8 @@
 
 ## 运行测试
 
+在 Windows 上，请在一次性测试机上以管理员身份打开终端，仅用可信的代码运行 `mise` 套件。测试会用 `icacls /setowner` 将临时 Chocolatey 根目录的所有者设为 Administrators，不会修改系统中的安装。
+
 ```bash
 cd tests/e2e
 
