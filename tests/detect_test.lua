@@ -222,6 +222,39 @@ local windows_env = {
     VFOX_HOME = "C:\\Users\\me\\.vfox",
     PATH = '"C:\\tools\\etcd\\bin";C:\\Program Files\\etcd;C:\\Users\\me\\scoop\\apps\\etcd\\current',
 }
+-- Detection must verify the Chocolatey installation before running a binary
+-- under ProgramData. Anyone can create an unclaimed subdirectory there.
+local admin, system, installer, other = "S-1-5-32-544", "S-1-5-18", "S-1-5-21-1001", "S-1-5-21-1002"
+local popen, owners = io.popen, ""
+io.popen = function()
+    return {
+        read = function()
+            return owners
+        end,
+        close = function()
+            return 0
+        end,
+    }
+end
+local dir = [[D:\Program Data\etcd]]
+local exe = dir .. [[\etcd.exe]]
+local choco, probes = fake({ [exe] = true }, { [exe] = "3.7.5" })
+choco.os = "windows"
+choco.getenv = function(name)
+    return name == "PATH" and dir or windows_env[name]
+end
+for _, values in ipairs({
+    {}, -- no package or no access to the owner information
+    { admin, installer, other, installer },
+    { admin, installer, installer, other },
+    { other, other, other, other },
+}) do
+    owners = table.concat(values, " ")
+    assert(#detect.find_all(choco) == 0 and #probes == 0, "probed an untrusted Chocolatey installation: " .. owners)
+end
+owners = table.concat({ system, installer, admin, system }, " ")
+assert(names(detect.find_all(choco)) == "3.7.5-system " .. dir)
+owners = table.concat({ admin, installer, installer, installer }, " ") .. "\r\n"
 options = fake({
     ["C:\\tools\\etcd\\bin\\etcd.exe"] = true,
     ["C:\\Program Files\\etcd\\etcd.exe"] = true,
@@ -256,6 +289,7 @@ options.getenv = function(name)
     return windows_env[name]
 end
 assert(#detect.find_all(options) == 0, "vfox installs are skipped")
+io.popen = popen
 
 local function check_skipped_paths(os_type, env, dirs, unmanaged)
     local separator = os_type == "windows" and "\\" or "/"

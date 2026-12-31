@@ -203,6 +203,49 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
     return dirs, sources
 end
 
+-- An ordinary user can create a missing directory under ProgramData. Check
+-- the package and the candidate without launching either choco or etcd. Pass
+-- paths through the environment and use SIDs independent of the UI language.
+local chocolatey_owners = [[
+    $ErrorActionPreference = 'Stop';
+    $root = $env:ChocolateyInstall;
+    if (-not $root) { $root = $env:ProgramData + '\chocolatey' };
+    $lib = $root + '\lib';
+    $dir = $env:ProgramData + '\etcd';
+    $exe = $dir + '\etcd.exe';
+    $owners = foreach ($path in $root, $lib, ($lib + '\etcd'), $dir, $exe) {
+        $item = Get-Item -LiteralPath $path -Force;
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            ($item.PSIsContainer -ne ($path -ne $exe))) { exit 1 };
+        if ($path -ne $lib) { (Get-Acl -LiteralPath $path).GetOwner([Security.Principal.SecurityIdentifier]).Value }
+    };
+    [Console]::WriteLine($owners -join ' ')
+]]
+
+local function trusted_chocolatey(getenv)
+    local root = getenv("ChocolateyInstall")
+    if not io.popen or (root and root ~= "" and not data_root(root, true)) then
+        return false
+    end
+    local cmd = [[""%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "]]
+        .. chocolatey_owners:gsub("\n", " ")
+        .. '" 2>nul"'
+    local handle = io.popen(cmd, "r")
+    if not handle then
+        return false
+    end
+    local output = handle:read("*a") or ""
+    local status = handle:close()
+    local owner, installer, dir, exe = output:match("^(%S+) (%S+) (%S+) (%S+)%s*$")
+    local trusted = { ["S-1-5-18"] = true, ["S-1-5-32-544"] = true } -- SYSTEM and Administrators
+    if (status ~= 0 and status ~= true) or not trusted[owner] then
+        return false
+    end
+    -- The installing administrator can own the package and its extracted files.
+    trusted[installer] = true
+    return trusted[dir] and trusted[exe]
+end
+
 -- Check the directory behind a symlink, but link the original path so a Homebrew opt link tracks upgrades.
 local function physical_dir(dir, mise)
     if io.popen == nil then
@@ -350,7 +393,8 @@ function detect.find_all(options)
             local binary = dir .. separator .. binary_name
             local prefix = prefix_of(dir)
             if
-                exists(binary)
+                (sources[key] ~= "system" or trusted_chocolatey(getenv))
+                and exists(binary)
                 and normalize(etcd_utils.bin_dir(prefix, os_type, exists), windows) == key
                 and (windows or can_link_unix_dir(dir, resolve, sources[key] ~= nil))
             then

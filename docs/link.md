@@ -30,6 +30,10 @@ The plugin checks `PATH` first, then the usual places for each system. A directo
 | Chocolatey on Windows | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
+For Chocolatey, the plugin checks ownership with Windows PowerShell before running `etcd.exe`. Administrators or SYSTEM must own `%ChocolateyInstall%` (default `%ProgramData%\chocolatey`). Its `lib\etcd` package must exist. The `etcd` directory and `etcd.exe` must each belong to the package owner, Administrators or SYSTEM. The plugin skips links and installations it cannot verify.
+
+**Check write permissions before linking on a shared PC.** Ownership alone does not prevent other users from adding files. `vfox use` puts the whole directory first on `PATH`. If other users can write there, use a private installation instead.
+
 `<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. A leading `~/` in either variable refers to your home directory. If both variables are empty or unset, the default is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use trusted directories: detection runs `etcd --version` before asking what to link.
 
 If another mise backend puts `<mise data>/installs/etcd/<version>` or its `bin` directory on `PATH`, the plugin still offers that installation as `<version>-path`. It skips version directories that are symbolic links.
