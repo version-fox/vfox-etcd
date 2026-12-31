@@ -23,13 +23,19 @@ The plugin checks `PATH` first, then the usual places for each system. A directo
 | Source | Where the plugin looks | Name suffix |
 | --- | --- | --- |
 | `PATH` | Installation directories such as `/opt/etcd/bin` | by location, as below |
+| mise: `etcd` | `<mise data>/installs/etcd/<version>/etcd-v<version>-<os>-<arch>` | `-mise` |
+| mise: `vfox:version-fox/vfox-etcd` | `<mise data>/installs/vfox-version-fox-vfox-etcd/<version>` | `-mise` |
 | Homebrew on Linux and macOS | `/opt/homebrew/opt/etcd/bin`, `/usr/local/opt/etcd/bin`, `/home/linuxbrew/.linuxbrew/opt/etcd/bin` | `-brew` |
 | Windows | `%ProgramFiles%\etcd`, `%ProgramFiles(x86)%\etcd` | `-system` |
+| Chocolatey on Windows | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
+
+`<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. If both variables are empty or unset, it is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use absolute paths to trusted directories: detection runs `etcd --version` before asking what to link.
 
 For a directory on `PATH`, or one of the places above, the suffix comes from where it is:
 
-- `-system` under `/usr` and on Windows under Program Files,
+- `-mise` for either mise layout above, even when the version is on `PATH`,
+- `-system` under `/usr` and on Windows under Program Files or in `%ProgramData%\etcd`,
 - `-local` under `/usr/local`,
 - `-brew` under a Homebrew or Cellar directory,
 - `-opt` under `/opt`,
@@ -44,12 +50,19 @@ The name is `<version>-<source>`, such as `3.5.12-opt` or `3.8.0-alpha.0-brew`. 
 vfox use -g etcd@3.5.12-opt
 ```
 
+After linking etcd 3.7.5 from mise, check it without changing your global version:
+
+```bash
+vfox exec etcd@3.7.5-mise -- etcd --version
+```
+
 If two installations would get the same name, the first one found wins, and `PATH` comes before the fixed directories. The same version under `/opt/etcd/bin` and `/usr/local/etcd/bin` gets two names: `3.5.12-opt` and `3.5.12-local`.
 
 ## What is left out
 
 The plugin skips:
 
+- mise aliases such as `3`, `3.7` and `latest`, rather than linking a name that can move to another version,
 - on Linux and macOS, `/`, `/usr`, `/usr/local`, `/opt/homebrew`, `/home/linuxbrew/.linuxbrew`, the NixOS system profile `/run/current-system/sw`, their shared `bin` and `sbin` directories, and symlinks to those directories,
 - an `etcd` at the root of an installation if `vfox use` would run a different binary in `bin` or `etcd/bin`,
 - vfox's own etcd installations and links under `.vfox` or the older `.version-fox` directory (including session, project and global links), and etcd under `VFOX_HOME/sdks` or `VFOX_HOME/cache`,

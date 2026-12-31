@@ -19,11 +19,13 @@ local test = require("vfox.test")
 test.load({ os = "linux", arch = "amd64", env = {} })
 local detect = require("detect_etcd")
 
--- The file system and the probe are replaced: binaries maps a path to true, versions maps it to the
--- version it reports.
-local function fake(binaries, versions)
+-- Only the given directories, files and version responses are visible to the probe.
+local function fake(binaries, versions, directories)
     local probed = {}
     local options = {
+        list_dirs = function(path)
+            return directories and directories[path] or {}
+        end,
         exists = function(path)
             return binaries[path] ~= nil
         end,
@@ -102,11 +104,99 @@ options.getenv = function(name)
 end
 assert(#detect.find_all(options) == 0, "no version, no installation")
 
--- Windows: PATH with semicolons and quoted entries, Program Files and Scoop.
+-- The built-in mise backend keeps the archive directory. The vfox backend flattens it.
+-- Neither installation has to be on PATH. Never run an alias or an arbitrary child.
+local function check_mise(os_type, arch, environment, data)
+    local sep = os_type == "windows" and "\\" or "/"
+    local binary = sep .. (os_type == "windows" and "etcd.exe" or "etcd")
+    local native = data .. sep .. "installs" .. sep .. "etcd"
+    local flat = data .. sep .. "installs" .. sep .. "vfox-version-fox-vfox-etcd"
+    local archive = sep .. "etcd-v3.7.5-" .. os_type .. "-" .. arch
+    local first = native .. sep .. "3.7.5" .. archive
+    local second = flat .. sep .. "3.8.0-alpha.0"
+    local opts, probes = fake({
+        [first .. binary] = true,
+        [second .. binary] = true,
+        [native .. sep .. "latest" .. archive .. binary] = true,
+        [native .. sep .. "3.7.5" .. binary] = true,
+        [native .. sep .. "3.7.6" .. archive .. binary] = true,
+        [flat .. sep .. "3" .. binary] = true,
+        [flat .. sep .. "3.7" .. binary] = true,
+        [flat .. sep .. "3.7.5;other" .. binary] = true,
+    }, {
+        [first .. binary] = "3.7.5",
+        [second .. binary] = "3.8.0-alpha.0",
+    }, {
+        [native] = { "latest", "3.7.5", "3.7.6" },
+        [flat] = { "3", "3.7", "3.7.5;other", "3.8.0-alpha.0" },
+    })
+    opts.os, opts.arch = os_type, arch
+    opts.getenv = function(name)
+        return environment[name]
+    end
+    local result = detect.find_all(opts)
+    assert(names(result) == "3.7.5-mise " .. first .. "; 3.8.0-alpha.0-mise " .. second, names(result))
+    assert(result[1].note == first .. binary and result[2].note == second .. binary)
+    assert(#probes == 2, table.concat(probes, "; "))
+end
+
+check_mise("linux", "amd64", { HOME = "/home/me" }, "/home/me/.local/share/mise")
+check_mise("darwin", "arm64", { HOME = "/Users/me" }, "/Users/me/.local/share/mise")
+check_mise("darwin", "amd64", { MISE_DATA_DIR = "", XDG_DATA_HOME = "/my data/", HOME = "/Users/me" }, "/my data/mise")
+check_mise("linux", "amd64", {
+    MISE_DATA_DIR = "/opt/my mise/",
+    XDG_DATA_HOME = "/other",
+    HOME = "/home/me",
+    PATH = "/opt/my mise/installs/vfox-version-fox-vfox-etcd/3"
+        .. ":/opt/my mise/installs/etcd/3.7.5/etcd-v3.7.5-linux-amd64",
+}, "/opt/my mise")
+check_mise("windows", "amd64", { LOCALAPPDATA = "C:\\Users\\me\\Local" }, "C:\\Users\\me\\Local\\mise")
+check_mise("windows", "amd64", { XDG_DATA_HOME = "D:\\data", LOCALAPPDATA = "C:\\local" }, "D:\\data\\mise")
+check_mise("windows", "amd64", { MISE_DATA_DIR = "D:\\other\\", XDG_DATA_HOME = "D:\\data" }, "D:\\other")
+
+-- New candidates go through the same target and activation checks as PATH entries.
+local plugin_root = "/mise/installs/vfox-version-fox-vfox-etcd"
+options, probed = fake({
+    [plugin_root .. "/3.7.3/etcd"] = true,
+    [plugin_root .. "/3.7.4/etcd"] = true,
+    [plugin_root .. "/3.7.4/bin/etcd"] = true,
+    [plugin_root .. "/3.7.5/etcd"] = true,
+}, {}, { [plugin_root] = { "3.7.3", "3.7.4", "3.7.5" } })
+options.getenv = function(name)
+    return name == "MISE_DATA_DIR" and "/mise" or nil
+end
+options.resolve = function(dir)
+    return dir == plugin_root .. "/3.7.3" and "/usr/bin" or dir
+end
+assert(#detect.find_all(options) == 0, "no valid activation target or version")
+assert(#probed == 1 and probed[1] == plugin_root .. "/3.7.5/etcd", table.concat(probed, "; "))
+
+-- A relative data directory would make the current project a source of executables.
+-- cmd expands %variables% even inside quotes. Unsafe roots must not reach a shell.
+for _, root in ipairs({ ".", "relative", "C:project", "C:\\%TEMP%", 'C:\\x" & other', "C:\\x\nother" }) do
+    options = fake({}, {})
+    options.os = root:match("^C:") and "windows" or "linux"
+    options.getenv = function(name)
+        if name == "MISE_DATA_DIR" or name == "ProgramData" then
+            return root
+        end
+    end
+    options.list_dirs = function(path)
+        error("listed an unsafe directory: " .. path)
+    end
+    options.exists = function(path)
+        assert(path:sub(1, #root) ~= root, "checked an unsafe path: " .. path)
+        return false
+    end
+    assert(#detect.find_all(options) == 0)
+end
+
+-- Windows: PATH with semicolons and quoted entries, Program Files, Chocolatey and Scoop.
 local windows_env = {
     USERPROFILE = "C:\\Users\\me",
     ProgramFiles = "C:\\Program Files",
     ["ProgramFiles(x86)"] = "C:\\Program Files (x86)",
+    ProgramData = "D:\\Program Data\\",
     VFOX_HOME = "C:\\Users\\me\\.vfox",
     PATH = '"C:\\tools\\etcd\\bin";C:\\Program Files\\etcd;C:\\Users\\me\\scoop\\apps\\etcd\\current',
 }
@@ -114,10 +204,12 @@ options = fake({
     ["C:\\tools\\etcd\\bin\\etcd.exe"] = true,
     ["C:\\Program Files\\etcd\\etcd.exe"] = true,
     ["C:\\Users\\me\\scoop\\apps\\etcd\\current\\etcd.exe"] = true,
+    ["D:\\Program Data\\etcd\\etcd.exe"] = true,
 }, {
     ["C:\\tools\\etcd\\bin\\etcd.exe"] = "3.5.12",
     ["C:\\Program Files\\etcd\\etcd.exe"] = "3.4.32",
     ["C:\\Users\\me\\scoop\\apps\\etcd\\current\\etcd.exe"] = "3.5.12",
+    ["D:\\Program Data\\etcd\\etcd.exe"] = "3.7.5",
 })
 options.os = "windows"
 options.getenv = function(name)
@@ -127,7 +219,7 @@ found = detect.find_all(options)
 assert(
     names(found)
         == "3.5.12-path C:\\tools\\etcd; 3.4.32-system C:\\Program Files\\etcd; "
-            .. "3.5.12-scoop C:\\Users\\me\\scoop\\apps\\etcd\\current",
+            .. "3.5.12-scoop C:\\Users\\me\\scoop\\apps\\etcd\\current; 3.7.5-system D:\\Program Data\\etcd",
     names(found)
 )
 

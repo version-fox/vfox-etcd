@@ -16,9 +16,12 @@ package.path = "./lib/?.lua;" .. package.path
 local test = require("vfox.test")
 local etcd_utils = require("etcd_utils")
 
--- Emptying PATH alone still leaves the host's Homebrew formula visible to the hook.
+-- Emptying PATH alone still leaves the host's Homebrew formula and mise installs visible.
 etcd_utils.file_exists = function()
     return false
+end
+io.popen = function()
+    return nil
 end
 
 local plugin = test.load({

@@ -79,6 +79,8 @@ If etcd has its own installation directory, `vfox link --detect etcd` can use it
 vfox link --detect etcd
 ```
 
+The plugin finds mise installations on all three platforms and Chocolatey installations on Windows, even when `etcd` is not on `PATH`. It links a specific mise version such as `3.7.5-mise` and skips aliases such as `latest`.
+
 The linked version is named after the installation, such as `3.5.12-system` or `3.5.12-brew`, and `vfox use` selects it like any other version. See [docs/link.md](docs/link.md) for where the plugin looks, how the names are built and how to link a directory by hand.
 
 ## etcd with failpoints

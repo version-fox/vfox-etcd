@@ -90,15 +90,25 @@ ln -s /usr/bin /tmp/flat/bin
 ln -s /nix/store/profile /run/current-system
 ln -s /nix/store/system-path /run/current-system/sw
 
+# A mise installation must not lead the probe out of its version directory.
+export MISE_DATA_DIR=/tmp/mise
+native=$MISE_DATA_DIR/installs/etcd/3.5.16
+flat=$MISE_DATA_DIR/installs/vfox-version-fox-vfox-etcd
+mkdir -p "$native" "$flat/3.5.16" /tmp/unrelated
+ln -s /tmp/unrelated "$native/etcd-v3.5.16-linux-amd64"
+ln -s /tmp/unrelated/etcd "$flat/3.5.16/etcd"
+ln -s /tmp/unrelated "$flat/3.5.17"
+
 # Only the dedicated package should be probed, even though the profile resolves into /nix/store too.
-for file in /usr/bin/etcd /tmp/flat/etcd /run/current-system/sw/bin/etcd; do
-    printf '#!/bin/sh\necho "etcd Version: 3.5.16"\n' > "$file"
+for file in /usr/bin/etcd /tmp/flat/etcd /run/current-system/sw/bin/etcd /tmp/unrelated/etcd; do
+    printf '#!/bin/sh\n: > /tmp/probed\necho "etcd Version: 3.5.16"\n' > "$file"
     chmod +x "$file"
 done
 printf '#!/bin/sh\necho "etcd Version: 3.6.1"\n' > /nix/store/etcd/bin/etcd
 chmod +x /nix/store/etcd/bin/etcd
 export PATH=/tmp/alias/bin:/tmp/flat:/run/current-system/sw/bin:/nix/store/system-path/bin:/nix/store/etcd/bin:$PATH
 vfox link --detect etcd -y
+[[ ! -e /tmp/probed ]]
 linked=$(vfox list etcd)
 echo "$linked"
 [[ "$linked" != *3.5.16* ]]

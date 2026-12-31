@@ -23,13 +23,19 @@ vfox link --detect etcd -y
 | 来源 | 插件查找的位置 | 名称后缀 |
 | --- | --- | --- |
 | `PATH` | `/opt/etcd/bin` 等安装目录 | 依位置决定，见下文 |
+| mise：`etcd` | `<mise data>/installs/etcd/<version>/etcd-v<version>-<os>-<arch>` | `-mise` |
+| mise：`vfox:version-fox/vfox-etcd` | `<mise data>/installs/vfox-version-fox-vfox-etcd/<version>` | `-mise` |
 | Linux 和 macOS 上的 Homebrew | `/opt/homebrew/opt/etcd/bin`、`/usr/local/opt/etcd/bin`、`/home/linuxbrew/.linuxbrew/opt/etcd/bin` | `-brew` |
 | Windows | `%ProgramFiles%\etcd`、`%ProgramFiles(x86)%\etcd` | `-system` |
+| Windows 上的 Chocolatey | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
+
+`<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录的绝对路径：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
 
 对于 `PATH` 中的目录，或上表中的某个位置，后缀取决于该目录所在的位置：
 
-- `-system`：`/usr` 下的安装，以及 Windows 上 Program Files 下的安装；
+- `-mise`：上面两种 mise 安装，即使该版本已在 `PATH` 中也使用这个后缀；
+- `-system`：`/usr` 下的安装，以及 Windows 上 Program Files 下或 `%ProgramData%\etcd` 中的安装；
 - `-local`：`/usr/local` 下的安装；
 - `-brew`：Homebrew 或 Cellar 目录下的安装；
 - `-opt`：`/opt` 下的安装；
@@ -44,12 +50,19 @@ vfox link --detect etcd -y
 vfox use -g etcd@3.5.12-opt
 ```
 
+链接 mise 安装的 etcd 3.7.5 后，可以不切换全局版本就检查它：
+
+```bash
+vfox exec etcd@3.7.5-mise -- etcd --version
+```
+
 如果两个安装会得到相同的名称，插件只列出先找到的那个，且 `PATH` 优先于固定目录。同一版本位于 `/opt/etcd/bin` 和 `/usr/local/etcd/bin` 下时，会得到两个名称：`3.5.12-opt` 和 `3.5.12-local`。
 
 ## 不计入的内容
 
 插件会跳过以下内容：
 
+- mise 的 `3`、`3.7`、`latest` 等别名，避免链接将来可能指向其他版本的目录；
 - Linux 和 macOS 上的 `/`、`/usr`、`/usr/local`、`/opt/homebrew`、`/home/linuxbrew/.linuxbrew` 和 NixOS 系统目录 `/run/current-system/sw`，这些目录下共享的 `bin` 和 `sbin` 目录，以及指向上述目录的符号链接；
 - 安装根目录中的 `etcd`，如果 `vfox use` 实际会运行 `bin` 或 `etcd/bin` 中的另一份 `etcd`；
 - vfox 自己的 etcd 安装和链接，包括 `.vfox` 或旧版 `.version-fox` 目录下的会话、项目和全局链接，以及 `VFOX_HOME/sdks` 和 `VFOX_HOME/cache` 下的 etcd；

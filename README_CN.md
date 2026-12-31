@@ -79,6 +79,8 @@ mise install etcd@3.5.12
 vfox link --detect etcd
 ```
 
+即使 `etcd` 不在 `PATH` 中，插件也能在三个平台上找到 mise 安装的版本，在 Windows 上还能找到 Chocolatey 安装的版本。插件会链接 `3.7.5-mise` 这样的具体版本，跳过 `latest` 等别名。
+
 链接后的版本以其安装来源命名，例如 `3.5.12-system` 或 `3.5.12-brew`，`vfox use` 可以像选择其他版本一样选择它。关于插件的查找位置、名称的构成方式以及如何手动链接目录，请参阅 [docs/zh-CN/link.md](docs/zh-CN/link.md)。
 
 ## 带 failpoint 的 etcd

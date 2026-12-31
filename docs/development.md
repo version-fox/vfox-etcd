@@ -43,7 +43,18 @@ CI runs these, and a pull request must pass them. Run the ones for the files you
 | License headers | `license-eye header check -c .licenserc.yaml` (skywalking-eyes) | `license.yml` |
 | End to end | see [e2e.md](e2e.md) | `e2e.yml` |
 
-The tools are pinned: stylua 2.6.0, lua-language-server 3.19.1, actionlint 1.7.12, ruff 0.17.6, vfox 1.1.0 and Go 1.27.1. Change a pin in the workflow that runs the tool, and in this page.
+The tools are pinned: stylua 2.6.0, lua-language-server 3.19.1, actionlint 1.7.12, ruff 0.17.6, vfox 1.1.0 for the offline tests and Go 1.27.1. Keep this page in step with the pins.
+
+## Check mise and vfox together
+
+Run the same check as the Linux, macOS and Windows CI jobs from the repository root. Use a clean environment with Go and network access. The suite downloads mise v2026.12.22 and vfox 1.1.1, verifies the SHA-256 values pinned in `tests/e2e/mise/e2e_test.go`, and uses temporary homes.
+
+```bash
+go -C tests/e2e test -v -count=1 -timeout 15m ./mise
+```
+
+1. `mise plugins link --force` links this checkout as `vfox-version-fox-vfox-etcd`, not `etcd`, so mise must use the plugin. The test installs 3.7.5 and checks the output of `etcd --version`, `etcdctl version` and `etcdutl version` through `mise exec`.
+2. In a separate home, `mise install etcd@3.7.5` uses mise's own backend. For each layout the suite adds a ZIP of this checkout with `vfox add --source`, checks the exact directory linked by `vfox link --detect etcd -y` without etcd on `PATH`, then runs `vfox exec etcd@3.7.5-mise -- etcd --version`. Windows also checks `3.7.5-system` with the binaries copied to a temporary `%ProgramData%\etcd`.
 
 ## Tests
 

@@ -43,7 +43,18 @@ CI 会运行这些检查，拉取请求必须全部通过。请运行与你所�
 | 许可证头 | `license-eye header check -c .licenserc.yaml`（skywalking-eyes） | `license.yml` |
 | 端到端测试 | 参见 [e2e.md](e2e.md) | `e2e.yml` |
 
-这些工具均已固定版本：stylua 2.6.0、lua-language-server 3.19.1、actionlint 1.7.12、ruff 0.17.6、vfox 1.1.0 和 Go 1.27.1。修改某个固定版本时，需同时修改运行该工具的工作流以及本页面。
+这些工具均已固定版本：stylua 2.6.0、lua-language-server 3.19.1、actionlint 1.7.12、ruff 0.17.6、离线测试使用的 vfox 1.1.0 和 Go 1.27.1。修改固定版本时，请同步更新本页面。
+
+## 验证 mise 与 vfox 互通
+
+在有 Go 且能联网的干净环境中，从仓库根目录运行以下命令，即可复现 Linux、macOS 和 Windows 上的 CI 检查。测试会下载 mise v2026.12.22 和 vfox 1.1.1，按 `tests/e2e/mise/e2e_test.go` 中固定的 SHA-256 校验，并使用临时主目录。
+
+```bash
+go -C tests/e2e test -v -count=1 -timeout 15m ./mise
+```
+
+1. `mise plugins link --force` 把当前检出的插件链接为 `vfox-version-fox-vfox-etcd`，而非 `etcd`，避免使用 mise 的内置后端。测试会安装 3.7.5，并通过 `mise exec` 检查 `etcd --version`、`etcdctl version` 和 `etcdutl version` 的输出。
+2. 在另一个主目录中，`mise install etcd@3.7.5` 使用 mise 自己的后端。对两种布局，测试都会用 `vfox add --source` 添加从当前代码打包的 ZIP，在 `PATH` 中没有 etcd 的情况下核对 `vfox link --detect etcd -y` 链接的具体目录，再运行 `vfox exec etcd@3.7.5-mise -- etcd --version`。在 Windows 上，还会把二进制文件复制到临时的 `%ProgramData%\etcd`，验证 `3.7.5-system`。
 
 ## 测试
 
