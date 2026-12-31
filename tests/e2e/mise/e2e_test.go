@@ -125,21 +125,36 @@ func TestMiseE2E(t *testing.T) {
 				if err := os.CopyFS(chocolatey, os.DirFS(target)); err != nil {
 					t.Fatal(err)
 				}
-				// A working binary in ProgramData alone is not a Chocolatey install.
 				env["MISE_DATA_DIR"] = t.TempDir()
-				output := common.RunOK(t, home, env, vfox, "link", "--detect", "etcd", "-y")
-				if strings.Contains(output, "etcd@"+etcdVersion+"-system") {
-					t.Fatalf("detected a directory without a Chocolatey package: %s", output)
+				checkSkipped := func(reason string) {
+					t.Helper()
+					output := common.RunOK(t, home, env, vfox, "link", "--detect", "etcd", "-y")
+					if strings.Contains(common.StripANSI(output), "etcd@"+etcdVersion+"-system") {
+						t.Fatalf("detected %s: %s", reason, output)
+					}
 				}
-				env["MISE_DATA_DIR"] = ""
 				root := env["ChocolateyInstall"]
-				if err := os.MkdirAll(filepath.Join(root, "lib", "etcd"), 0o755); err != nil {
+				pkg := filepath.Join(root, "lib", "etcd")
+				if err := os.MkdirAll(filepath.Dir(pkg), 0o755); err != nil {
 					t.Fatal(err)
 				}
 				// Only the temporary root belongs to Administrators. Leave the package
 				// and the binaries owned by the account that installed them.
 				icacls := filepath.Join(os.Getenv("SystemRoot"), "System32", "icacls.exe")
 				common.RunOK(t, home, env, icacls, root, "/setowner", "*S-1-5-32-544")
+				checkSkipped("a directory without a Chocolatey package")
+				if err := os.Symlink(target, pkg); err != nil {
+					t.Fatal(err)
+				}
+				checkSkipped("a redirected Chocolatey package")
+				if err := os.Remove(pkg); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Mkdir(pkg, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				env["MISE_DATA_DIR"] = ""
+				env["XDG_DATA_HOME"] = `~\data`
 			}
 			if runtime.GOOS != "windows" && tool == "etcd" {
 				// An alias can have a full version name and a real archive below it.

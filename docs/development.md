@@ -49,6 +49,8 @@ The tools are pinned: stylua 2.6.0, lua-language-server 3.19.1, actionlint 1.7.1
 
 Run the same check as the Linux, macOS and Windows CI jobs from the repository root. Use a clean environment with Go and network access. The suite downloads mise v2026.12.22 and vfox 1.1.1, verifies the SHA-256 values pinned in `tests/e2e/mise/e2e_test.go`, and uses temporary homes.
 
+On Windows, run only a trusted checkout in an elevated shell on a disposable machine. The test creates a temporary Chocolatey root, uses `icacls /setowner` to give Administrators ownership of that root and checks that detection rejects a linked package directory. It leaves the machine's Chocolatey installation alone.
+
 ```bash
 go -C tests/e2e test -v -count=1 -timeout 15m ./mise
 ```

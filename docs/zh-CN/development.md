@@ -49,6 +49,8 @@ CI 会运行这些检查，拉取请求必须全部通过。请运行与你所�
 
 在有 Go 且能联网的干净环境中，从仓库根目录运行以下命令，即可复现 Linux、macOS 和 Windows 上的 CI 检查。测试会下载 mise v2026.12.22 和 vfox 1.1.1，按 `tests/e2e/mise/e2e_test.go` 中固定的 SHA-256 校验，并使用临时主目录。
 
+在 Windows 上，请在一次性测试机上以管理员身份打开终端，只运行可信的代码。测试会创建临时的 Chocolatey 根目录，用 `icacls /setowner` 将该目录的所有者设为 Administrators，并验证插件会跳过符号链接指向的包目录。测试不会修改本机的 Chocolatey 安装。
+
 ```bash
 go -C tests/e2e test -v -count=1 -timeout 15m ./mise
 ```

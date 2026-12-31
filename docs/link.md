@@ -30,13 +30,13 @@ The plugin checks `PATH` first, then the usual places for each system. A directo
 | Chocolatey on Windows | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
-For Chocolatey, the plugin checks ownership with Windows PowerShell before running `etcd.exe`. Administrators or SYSTEM must own `%ChocolateyInstall%` (default `%ProgramData%\chocolatey`). Its `lib\etcd` package must exist. The `etcd` directory and `etcd.exe` must each belong to the package owner, Administrators or SYSTEM. The plugin skips links and installations it cannot verify.
+The plugin skips `%ProgramData%\etcd` unless it can verify a Chocolatey installation, **even if the directory is on `PATH`**. It uses Windows PowerShell to check ownership before running `etcd.exe`. Administrators or SYSTEM must own `%ChocolateyInstall%` (default `%ProgramData%\chocolatey`). Its `lib\etcd` package must exist. The `etcd` directory and `etcd.exe` must each belong to the package owner, Administrators or SYSTEM. The plugin skips links.
 
 **Check write permissions before linking on a shared PC.** Ownership alone does not prevent other users from adding files. `vfox use` puts the whole directory first on `PATH`. If other users can write there, use a private installation instead.
 
-`<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. A leading `~/` in either variable refers to your home directory. If both variables are empty or unset, the default is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use trusted directories: detection runs `etcd --version` before asking what to link.
+`<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. A leading `~/` in either variable refers to your home directory. Windows also accepts `~\`. If both variables are empty or unset, the default is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use trusted directories: detection runs `etcd --version` before asking what to link.
 
-If another mise backend puts `<mise data>/installs/etcd/<version>` or its `bin` directory on `PATH`, the plugin still offers that installation as `<version>-path`. It skips version directories that are symbolic links.
+If another mise backend puts `<mise data>/installs/etcd/<version>` or its `bin` directory on `PATH`, the plugin still offers that installation as `<version>-path`. On Linux and macOS, this also works for a failpoint build under either mise tool name when `<version>/etcd/bin` is on `PATH`. The plugin skips version directories that are symbolic links.
 
 On Apple silicon, mise can install the Intel build of etcd. The plugin checks both `darwin-arm64` and `darwin-amd64` directories and only offers a build if it runs on your Mac.
 

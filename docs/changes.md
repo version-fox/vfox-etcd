@@ -6,7 +6,8 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
-- `vfox link --detect etcd` finds installations made by mise's built-in backend or this plugin (`-mise`) and by Chocolatey on Windows (`-system`), even when `etcd` is not on `PATH`. It skips mise aliases such as `latest`. See [link.md](link.md).
+- `vfox link --detect etcd` finds installations made by mise's built-in backend or this plugin (`-mise`), even off `PATH`. It skips aliases such as `latest`, keeps failpoint builds on `PATH` as `-path` and accepts `~\` in Windows mise data paths. See [link.md](link.md).
+- On Windows, detection finds Chocolatey installations in `%ProgramData%\etcd` (`-system`) without relying on `PATH`. It skips this directory if it cannot verify the package and its ownership, even when the directory is on `PATH`.
 - On Linux and macOS, `vfox link --detect etcd` skips shared system directories, including the NixOS system profile and Homebrew's shared `bin`, so selecting etcd does not move unrelated commands to the front of `PATH`. It still finds dedicated etcd packages and skips links that would run a different binary. See [link.md](link.md) for existing links.
 
 ## 0.2.8 (2026-12-30)

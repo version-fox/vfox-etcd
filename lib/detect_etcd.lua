@@ -81,7 +81,7 @@ local function mise_data_dir(windows, getenv)
     if not base or base == "" then
         base = getenv(windows and "LOCALAPPDATA" or "HOME")
         suffix = windows and "\\mise" or "/.local/share/mise"
-    elseif base:sub(1, 2) == "~/" then
+    elseif base:sub(1, 2) == "~/" or (windows and base:sub(1, 2) == "~\\") then
         local home = getenv(windows and "USERPROFILE" or "HOME")
         if not home or home == "" then
             return nil
@@ -163,10 +163,14 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
             for _, version in ipairs(list(root, windows)) do
                 if etcd_utils.is_valid_version(version) then
                     local dir = root .. sep .. version
+                    local key = normalize(dir, windows)
+                    if not windows then
+                        -- A failpoint build puts its checkout's bin on PATH under either tool name.
+                        sources[key .. "/etcd/bin"] = "path"
+                    end
                     if tool == "etcd" then
                         -- Other backends put the version root or its bin directory
                         -- on PATH. Keep those links without probing them off PATH.
-                        local key = normalize(dir, windows)
                         sources[key], sources[key .. "/bin"] = "path", "path"
                         local prefix = dir .. sep .. "etcd-v" .. version .. "-" .. os_type .. "-"
                         add_mise(prefix .. arch)
@@ -256,9 +260,8 @@ local function physical_dir(dir, mise)
     end
     local command = "d=" .. etcd_utils.shell_quote(dir) .. "; "
     if mise then
-        -- The version directory was checked when listed. Do not follow links
-        -- out of it through the unpacked archive directory or the executable.
-        command = command .. [[ [ ! -L "$d" ] && [ ! -L "$d/etcd" ] && ]]
+        -- Do not leave the listed version through a linked checkout, bin or executable.
+        command = command .. [[ [ ! -L "${d%/bin}" ] && [ ! -L "$d" ] && [ ! -L "$d/etcd" ] && ]]
     end
     local handle = io.popen(command .. [[CDPATH= cd -P -- "$d" 2>/dev/null && pwd -P]], "r")
     if handle == nil then

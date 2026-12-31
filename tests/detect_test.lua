@@ -173,8 +173,29 @@ found = detect.find_all(options)
 assert(names(found) == "3.7.5-path " .. flat .. "; 3.5.12-path " .. root .. "/3.5.12", names(found))
 assert(#probed == 2, table.concat(probed, "; "))
 
+-- The plugin's failpoint checkout puts etcd/bin on PATH under either tool name.
+for _, tool in ipairs({ "etcd", "vfox-version-fox-vfox-etcd" }) do
+    local tool_root = paths.MISE_DATA_DIR .. "/installs/" .. tool
+    local prefix = tool_root .. "/3.5.12/etcd"
+    local binary = prefix .. "/bin/etcd"
+    paths.PATH = tool_root .. "/latest/etcd/bin:" .. prefix .. "/bin"
+    options, probed = fake({
+        [binary] = true,
+        [tool_root .. "/latest/etcd/bin/etcd"] = true,
+        [tool_root .. "/3.6.8/etcd/bin/etcd"] = true,
+    }, { [binary] = "3.5.12" }, { [tool_root] = { "3.5.12", "3.6.8" } })
+    options.getenv = function(name)
+        return paths[name]
+    end
+    found = detect.find_all(options)
+    assert(names(found) == "3.5.12-path " .. prefix, "missing failpoint build: " .. tool)
+    assert(#probed == 1 and probed[1] == binary, table.concat(probed, "; "))
+end
+
 check_mise("linux", "amd64", { HOME = "/home/me", MISE_DATA_DIR = "~/my data" }, "/home/me/my data")
 check_mise("linux", "amd64", { HOME = "/home/me", XDG_DATA_HOME = "~/data/" }, "/home/me/data/mise")
+check_mise("windows", "amd64", { USERPROFILE = [[C:\me]], MISE_DATA_DIR = [[~\data]] }, [[C:\me\data]])
+check_mise("windows", "amd64", { USERPROFILE = [[C:\me]], XDG_DATA_HOME = [[~\data]] }, [[C:\me\data\mise]])
 
 -- New candidates go through the same target and activation checks as PATH entries.
 local plugin_root = "/mise/installs/vfox-version-fox-vfox-etcd"

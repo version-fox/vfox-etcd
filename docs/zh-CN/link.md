@@ -30,13 +30,13 @@ vfox link --detect etcd -y
 | Windows 上的 Chocolatey | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
-对于 Chocolatey 安装，插件会在运行 `etcd.exe` 前通过 Windows PowerShell 检查所有者。`%ChocolateyInstall%`（默认 `%ProgramData%\chocolatey`）必须属于 Administrators 或 SYSTEM，且其中必须存在 `lib\etcd` 包目录。`etcd` 目录和 `etcd.exe` 的所有者都必须是包目录的所有者、Administrators 或 SYSTEM。插件会跳过链接和无法核实的安装。
+**即使 `%ProgramData%\etcd` 已在 `PATH` 中**，插件也会跳过无法核实为 Chocolatey 安装的目录。插件会在运行 `etcd.exe` 前通过 Windows PowerShell 检查所有者。`%ChocolateyInstall%`（默认 `%ProgramData%\chocolatey`）必须属于 Administrators 或 SYSTEM，且其中必须存在 `lib\etcd` 包目录。`etcd` 目录和 `etcd.exe` 的所有者都必须是包目录的所有者、Administrators 或 SYSTEM。插件会跳过链接。
 
 **在多人共用的电脑上，链接前请检查写入权限。** 仅检查所有者无法阻止其他用户添加文件。`vfox use` 会把整个目录放到 `PATH` 最前面。如果其他用户能写入这个目录，请改用个人安装目录。
 
-`<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。两个变量开头的 `~/` 都表示用户主目录。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
+`<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。两个变量开头的 `~/` 都表示用户主目录，Windows 也支持 `~\`。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
 
-如果其他 mise 后端将 `<mise data>/installs/etcd/<version>` 或其 `bin` 子目录加入 `PATH`，插件仍会以 `<version>-path` 列出这份安装。插件会跳过本身是符号链接的版本目录。
+如果其他 mise 后端将 `<mise data>/installs/etcd/<version>` 或其 `bin` 子目录加入 `PATH`，插件仍会以 `<version>-path` 列出这份安装。在 Linux 和 macOS 上，无论使用上表中的哪个 mise 工具名，只要将 failpoint 构建的 `<version>/etcd/bin` 加入 `PATH`，插件也会按这个名称列出它。插件会跳过本身是符号链接的版本目录。
 
 在搭载 Apple 芯片的 Mac 上，mise 可能会安装 Intel 版 etcd。插件会检查 `darwin-arm64` 和 `darwin-amd64` 两种目录，只列出能在当前 Mac 上运行的版本。
 
