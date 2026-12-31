@@ -206,6 +206,7 @@ end
 -- An ordinary user can create a missing directory under ProgramData. Check
 -- the package and the candidate without launching either choco or etcd. Pass
 -- paths through the environment and use SIDs independent of the UI language.
+-- Use Windows PowerShell's .NET APIs so a minimal PATH needs no ACL module.
 local chocolatey_owners = [[
     $ErrorActionPreference = 'Stop';
     $root = $env:ChocolateyInstall;
@@ -214,10 +215,12 @@ local chocolatey_owners = [[
     $dir = $env:ProgramData + '\etcd';
     $exe = $dir + '\etcd.exe';
     $owners = foreach ($path in $root, $lib, ($lib + '\etcd'), $dir, $exe) {
-        $item = Get-Item -LiteralPath $path -Force;
-        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-            ($item.PSIsContainer -ne ($path -ne $exe))) { exit 1 };
-        if ($path -ne $lib) { (Get-Acl -LiteralPath $path).GetOwner([Security.Principal.SecurityIdentifier]).Value }
+        $item = if ($path -eq $exe) { [IO.FileInfo]::new($path) } else { [IO.DirectoryInfo]::new($path) };
+        if (-not $item.Exists -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { exit 1 };
+        if ($path -ne $lib) {
+            $acl = $item.GetAccessControl([Security.AccessControl.AccessControlSections]::Owner);
+            $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+        }
     };
     [Console]::WriteLine($owners -join ' ')
 ]]
