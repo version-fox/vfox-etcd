@@ -106,12 +106,12 @@ assert(#detect.find_all(options) == 0, "no version, no installation")
 
 -- The built-in mise backend keeps the archive directory. The vfox backend flattens it.
 -- Neither installation has to be on PATH. Never run an alias or an arbitrary child.
-local function check_mise(os_type, arch, environment, data)
+local function check_mise(os_type, arch, environment, data, archive_arch)
     local sep = os_type == "windows" and "\\" or "/"
     local binary = sep .. (os_type == "windows" and "etcd.exe" or "etcd")
     local native = data .. sep .. "installs" .. sep .. "etcd"
     local flat = data .. sep .. "installs" .. sep .. "vfox-version-fox-vfox-etcd"
-    local archive = sep .. "etcd-v3.7.5-" .. os_type .. "-" .. arch
+    local archive = sep .. "etcd-v3.7.5-" .. os_type .. "-" .. (archive_arch or arch)
     local first = native .. sep .. "3.7.5" .. archive
     local second = flat .. sep .. "3.8.0-alpha.0"
     local opts, probes = fake({
@@ -142,6 +142,7 @@ end
 
 check_mise("linux", "amd64", { HOME = "/home/me" }, "/home/me/.local/share/mise")
 check_mise("darwin", "arm64", { HOME = "/Users/me" }, "/Users/me/.local/share/mise")
+check_mise("darwin", "arm64", { HOME = "/Users/me" }, "/Users/me/.local/share/mise", "amd64")
 check_mise("darwin", "amd64", { MISE_DATA_DIR = "", XDG_DATA_HOME = "/my data/", HOME = "/Users/me" }, "/my data/mise")
 check_mise("linux", "amd64", {
     MISE_DATA_DIR = "/opt/my mise/",

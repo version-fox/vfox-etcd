@@ -32,6 +32,8 @@ vfox link --detect etcd -y
 
 `<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录的绝对路径：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
 
+在搭载 Apple 芯片的 Mac 上，mise 可能会安装 Intel 版 etcd。插件会检查 `darwin-arm64` 和 `darwin-amd64` 两种目录，只列出能在当前 Mac 上运行的版本。
+
 对于 `PATH` 中的目录，或上表中的某个位置，后缀取决于该目录所在的位置：
 
 - `-mise`：上面两种 mise 安装，即使该版本已在 `PATH` 中也使用这个后缀；

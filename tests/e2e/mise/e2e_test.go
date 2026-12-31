@@ -104,7 +104,13 @@ func TestMiseE2E(t *testing.T) {
 				}
 				env["MISE_DATA_DIR"] = "" // Detect must use XDG_DATA_HOME here.
 			} else {
-				target = filepath.Join(target, "etcd-v"+etcdVersion+"-"+runtime.GOOS+"-"+runtime.GOARCH)
+				// Check the archive mise actually installed. On Apple silicon its
+				// architecture can differ from the Go test binary's architecture.
+				archives, err := filepath.Glob(filepath.Join(target, "etcd-v"+etcdVersion+"-"+runtime.GOOS+"-*"))
+				if err != nil || len(archives) != 1 {
+					t.Fatalf("expected one etcd archive directory under %s, got %v: %v", target, archives, err)
+				}
+				target = archives[0]
 			}
 
 			// Do not put either installation or any host etcd on PATH. Reproduce

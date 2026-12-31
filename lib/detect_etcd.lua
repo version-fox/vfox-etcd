@@ -146,6 +146,11 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
     local roots = {}
     if data then
         list = list or list_dirs
+        arch = arch or RUNTIME.archType
+        local function add_mise(dir)
+            table.insert(fixed, dir)
+            sources[normalize(dir, windows)] = "mise"
+        end
         for _, tool in ipairs({ "etcd", "vfox-version-fox-vfox-etcd" }) do
             local root = data .. sep .. "installs" .. sep .. tool
             table.insert(roots, normalize(root, windows) .. "/")
@@ -153,10 +158,15 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
                 if etcd_utils.is_valid_version(version) then
                     local dir = root .. sep .. version
                     if tool == "etcd" then
-                        dir = dir .. sep .. "etcd-v" .. version .. "-" .. os_type .. "-" .. (arch or RUNTIME.archType)
+                        local prefix = dir .. sep .. "etcd-v" .. version .. "-" .. os_type .. "-"
+                        add_mise(prefix .. arch)
+                        -- mise's aqua backend can select the Intel build for Rosetta.
+                        if os_type == "darwin" and arch == "arm64" then
+                            add_mise(prefix .. "amd64")
+                        end
+                    else
+                        add_mise(dir)
                     end
-                    table.insert(fixed, dir)
-                    sources[normalize(dir, windows)] = "mise"
                 end
             end
         end

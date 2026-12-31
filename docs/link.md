@@ -32,6 +32,8 @@ The plugin checks `PATH` first, then the usual places for each system. A directo
 
 `<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. If both variables are empty or unset, it is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use absolute paths to trusted directories: detection runs `etcd --version` before asking what to link.
 
+On Apple silicon, mise can install the Intel build of etcd. The plugin checks both `darwin-arm64` and `darwin-amd64` directories and only offers a build if it runs on your Mac.
+
 For a directory on `PATH`, or one of the places above, the suffix comes from where it is:
 
 - `-mise` for either mise layout above, even when the version is on `PATH`,
