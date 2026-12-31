@@ -19,22 +19,7 @@ local etcdUtils = require("etcd_utils")
 --- Note: Be sure to distinguish between environment variable settings for different platforms!
 --- @param ctx table Context information; ctx.path is the SDK installation directory
 function PLUGIN:EnvKeys(ctx)
-    local separator = RUNTIME.osType == "windows" and "\\" or "/"
-    local binary = RUNTIME.osType == "windows" and "etcd.exe" or "etcd"
-    -- The binaries sit in <path>/bin for a linked system install, in <path>/etcd/bin for a source
-    -- build, and at the root of <path> for an archive. The first layout that has etcd wins.
-    local layouts = {
-        ctx.path .. separator .. "bin",
-        ctx.path .. separator .. "etcd" .. separator .. "bin",
-    }
-    for _, dir in ipairs(layouts) do
-        if etcdUtils.file_exists(dir .. separator .. binary) then
-            return {
-                { key = "PATH", value = dir },
-            }
-        end
-    end
     return {
-        { key = "PATH", value = ctx.path },
+        { key = "PATH", value = etcdUtils.bin_dir(ctx.path, RUNTIME.osType) },
     }
 end

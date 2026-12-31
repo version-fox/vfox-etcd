@@ -183,6 +183,9 @@ check_skipped_paths("linux", {}, {
     "/home/linuxbrew/.linuxbrew",
     "/home/linuxbrew/.linuxbrew/bin",
     "/home/linuxbrew/.linuxbrew/sbin",
+    "/run/current-system/sw",
+    "/run/current-system/sw/bin",
+    "/run/current-system/sw/sbin",
 }, "/usr/local/etcd/bin")
 check_skipped_paths("darwin", {}, {
     "/usr/local/bin",
@@ -190,6 +193,10 @@ check_skipped_paths("darwin", {}, {
     "/opt/homebrew/bin",
     "/opt/homebrew/sbin",
 }, "/opt/homebrew/Cellar/etcd/3.5.12/bin")
+
+-- EnvKeys prefers bin/etcd to a second executable at the root of the same prefix.
+-- Only the directory that would be activated may supply the version.
+check_skipped_paths("linux", {}, { "/tmp/mixed" }, "/tmp/mixed/bin")
 
 -- A directory symlink can put the same shared commands on PATH under an unrelated name.
 options, probed = fake({ ["/home/me/bin/etcd"] = true }, { ["/home/me/bin/etcd"] = "3.5.12" })

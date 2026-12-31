@@ -12,9 +12,14 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- The Detect hook is wired to the scan. The machine running the tests may have an etcd of its own, so
--- the results are only checked for shape here; detect_test.lua checks the rules with fixed inputs.
+package.path = "./lib/?.lua;" .. package.path
 local test = require("vfox.test")
+local etcd_utils = require("etcd_utils")
+
+-- Emptying PATH alone still leaves the host's Homebrew formula visible to the hook.
+etcd_utils.file_exists = function()
+    return false
+end
 
 local plugin = test.load({
     os = "linux",
@@ -22,8 +27,4 @@ local plugin = test.load({
     env = { PATH = "", HOME = "/nonexistent/vfox-etcd-test" },
 })
 local found = plugin:Detect({})
-assert(type(found) == "table", "Detect returns a list")
-for _, item in ipairs(found) do
-    assert(string.match(item.version, "^%d+%.%d+%.%d+[%w%.%-]*%-%a+$"), "name: " .. tostring(item.version))
-    assert(type(item.path) == "string" and item.path ~= "", "path of " .. item.version)
-end
+assert(type(found) == "table" and #found == 0, "no installed etcd, no links")

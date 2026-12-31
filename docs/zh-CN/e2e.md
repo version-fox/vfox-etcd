@@ -9,7 +9,7 @@
 | 包 | 运行环境 | 验证内容 |
 | --- | --- | --- |
 | `unix` | 宿主机上的 Ubuntu 和 macOS | 发布包安装后，`etcd`、`etcdctl` 和 `etcdutl` 位于 `PATH` 中；系统中的 etcd 通过 `vfox link --detect etcd` 接管并可以使用；etcd 3.5.12 的 failpoint 构建，其 gofail 端点会列出 failpoint。 |
-| `linux` | 由 `tests/e2e/linux/Dockerfile` 构建的最小化 Ubuntu 24.04 容器 | 发布包安装不需要构建软件包；系统中的 etcd 会在容器内被检测并使用。 |
+| `linux` | 由 `tests/e2e/linux/Dockerfile` 构建的最小化 Ubuntu 24.04 容器 | 发布包安装不需要构建软件包。插件能检测并使用独立安装的 etcd，跳过指向 `/usr/bin` 和模拟 NixOS 系统目录的符号链接。 |
 | `windows` | 宿主机上的 Windows，使用 PowerShell | 发布包安装后，三个命令位于 `PATH` 中；系统中的 etcd 通过 `vfox link --detect etcd` 接管并可以使用。 |
 
 每个测试套件都会从发布包中安装 vfox 1.1.0，并对照 Go 源码中固定的 SHA-256 校验该发布包。发布新的 vfox 版本时，需要修改 `tests/e2e/common/common.go` 中的 `VfoxVersion` 及其 checksum，修改 `tests/e2e/linux/Dockerfile` 中的 `VFOX_VERSION` 和 `VFOX_SHA256` 参数，并同时修改 `.github/workflows/test.yml` 中相同的两个值。

@@ -6,7 +6,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
-- On Linux and macOS, `vfox link --detect etcd` skips shared system and Homebrew directories so selecting etcd does not move unrelated commands to the front of `PATH`. It still finds Homebrew's own etcd directory. See [link.md](link.md) for existing links.
+- On Linux and macOS, `vfox link --detect etcd` skips shared system directories, including the NixOS system profile and Homebrew's shared `bin`, so selecting etcd does not move unrelated commands to the front of `PATH`. It still finds dedicated etcd packages and skips links that would run a different binary. See [link.md](link.md) for existing links.
 
 ## 0.2.8 (2026-12-30)
 

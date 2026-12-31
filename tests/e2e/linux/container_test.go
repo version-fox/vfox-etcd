@@ -79,6 +79,32 @@ etcd --version
 		common.RequireContains(t, output, "3.5.12-opt", "detection names the install by its location")
 		common.RequireContains(t, output, "etcd Version: 3.5.12", "the linked etcd runs")
 	})
+
+	t.Run("detection skips shared directories behind symlinks", func(t *testing.T) {
+		output := runContainer(t, repoRoot, plugin, `
+set -euo pipefail
+vfox add --source /tmp/etcd-plugin.zip
+mkdir -p /tmp/alias /tmp/flat /nix/store/profile /nix/store/system-path/bin /nix/store/etcd/bin
+ln -s /usr/bin /tmp/alias/bin
+ln -s /usr/bin /tmp/flat/bin
+ln -s /nix/store/profile /run/current-system
+ln -s /nix/store/system-path /run/current-system/sw
+
+# Only the dedicated package should be probed, even though the profile resolves into /nix/store too.
+for file in /usr/bin/etcd /tmp/flat/etcd /run/current-system/sw/bin/etcd; do
+    printf '#!/bin/sh\necho "etcd Version: 3.5.16"\n' > "$file"
+    chmod +x "$file"
+done
+printf '#!/bin/sh\necho "etcd Version: 3.6.1"\n' > /nix/store/etcd/bin/etcd
+chmod +x /nix/store/etcd/bin/etcd
+export PATH=/tmp/alias/bin:/tmp/flat:/run/current-system/sw/bin:/nix/store/system-path/bin:/nix/store/etcd/bin:$PATH
+vfox link --detect etcd -y
+linked=$(vfox list etcd)
+echo "$linked"
+[[ "$linked" != *3.5.16* ]]
+`)
+		common.RequireContains(t, output, "3.6.1-path", "the dedicated Nix package is still detected")
+	})
 }
 
 // buildImage builds the image from the Dockerfile, with an empty build context.

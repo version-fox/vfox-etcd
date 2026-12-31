@@ -50,7 +50,8 @@ If two installations would get the same name, the first one found wins, and `PAT
 
 The plugin skips:
 
-- on Linux and macOS, `/`, `/usr`, `/usr/local`, `/opt/homebrew`, `/home/linuxbrew/.linuxbrew`, their shared `bin` and `sbin` directories, and symlinks to those directories,
+- on Linux and macOS, `/`, `/usr`, `/usr/local`, `/opt/homebrew`, `/home/linuxbrew/.linuxbrew`, the NixOS system profile `/run/current-system/sw`, their shared `bin` and `sbin` directories, and symlinks to those directories,
+- an `etcd` at the root of an installation if `vfox use` would run a different binary in `bin` or `etcd/bin`,
 - vfox's own etcd installations and links under `.vfox` or the older `.version-fox` directory (including session, project and global links), and etcd under `VFOX_HOME/sdks` or `VFOX_HOME/cache`,
 - shim directories, such as the ones version managers put on `PATH`, because a shim only forwards to an installation somewhere else,
 - a binary that does not print an etcd version,

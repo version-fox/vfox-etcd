@@ -17,6 +17,7 @@ local etcd_utils = require("etcd_utils")
 local detect = {}
 
 local BREW_PREFIXES = { "/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew" }
+local NIX_PROFILE = "/run/current-system/sw"
 -- vfox prepends the entire linked bin directory to PATH, including unrelated commands.
 local SHARED_DIRS = {
     ["/"] = true,
@@ -25,6 +26,9 @@ local SHARED_DIRS = {
     ["/usr"] = true,
     ["/usr/bin"] = true,
     ["/usr/sbin"] = true,
+    [NIX_PROFILE] = true,
+    [NIX_PROFILE .. "/bin"] = true,
+    [NIX_PROFILE .. "/sbin"] = true,
 }
 for _, prefix in ipairs(BREW_PREFIXES) do
     SHARED_DIRS[prefix] = true
@@ -103,7 +107,18 @@ local function can_link_unix_dir(dir, resolve)
         return false
     end
     local target = resolve(dir)
-    return target ~= nil and not SHARED_DIRS[target]
+    if target == nil or SHARED_DIRS[target] then
+        return false
+    end
+    -- An alias to the NixOS system profile resolves into the store, just like a dedicated package.
+    if target:match("^/nix/store/") then
+        for _, suffix in ipairs({ "", "/bin", "/sbin" }) do
+            if target == resolve(NIX_PROFILE .. suffix) then
+                return false
+            end
+        end
+    end
+    return true
 end
 
 -- Link bin's parent for a dedicated install, or the directory itself for a flat archive.
@@ -210,11 +225,15 @@ function detect.find_all(options)
         if not seen_dirs[key] and not is_managed(dir, os_type, getenv) then
             seen_dirs[key] = true
             local binary = dir .. separator .. binary_name
-            if exists(binary) and (windows or can_link_unix_dir(dir, resolve)) then
+            local prefix = prefix_of(dir)
+            if
+                exists(binary)
+                and normalize(etcd_utils.bin_dir(prefix, os_type, exists), windows) == key
+                and (windows or can_link_unix_dir(dir, resolve))
+            then
                 local version = probe(binary)
                 if version ~= nil then
                     local name = version .. "-" .. source_of(dir, os_type, getenv)
-                    local prefix = prefix_of(dir)
                     local prefix_key = normalize(prefix, windows)
                     if not seen_names[name] and not seen_prefixes[prefix_key] then
                         seen_names[name] = true

@@ -246,6 +246,24 @@ function etcd_utils.file_exists(path)
     return true
 end
 
+--- Detect must probe the same directory that EnvKeys puts on PATH. A linked prefix uses bin,
+--- a source build uses etcd/bin, and a flat archive keeps its binaries at the root.
+--- @param path string
+--- @param os_type string
+--- @param exists function|nil
+--- @return string
+function etcd_utils.bin_dir(path, os_type, exists)
+    exists = exists or etcd_utils.file_exists
+    local separator = os_type == "windows" and "\\" or "/"
+    local binary = os_type == "windows" and "etcd.exe" or "etcd"
+    for _, dir in ipairs({ path .. separator .. "bin", path .. separator .. "etcd" .. separator .. "bin" }) do
+        if exists(dir .. separator .. binary) then
+            return dir
+        end
+    end
+    return path
+end
+
 --- Older binaries print "etcd version 2.0.10" or just a tag such as v0.3.0.
 --- @param output string
 --- @return string|nil

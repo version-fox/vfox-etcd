@@ -9,7 +9,7 @@ The end-to-end suites install vfox, add the plugin from a ZIP made of this check
 | Package | Runs on | What it proves |
 | --- | --- | --- |
 | `unix` | Ubuntu and macOS, on the host | An archive install with `etcd`, `etcdctl` and `etcdutl` on `PATH`; a system etcd adopted with `vfox link --detect etcd` and used; a failpoint build of etcd 3.5.12, whose gofail endpoint lists failpoints. |
-| `linux` | A bare Ubuntu 24.04 container, built from `tests/e2e/linux/Dockerfile` | An archive install needs no build packages; a system etcd is detected and used inside the container. |
+| `linux` | A bare Ubuntu 24.04 container, built from `tests/e2e/linux/Dockerfile` | An archive install needs no build packages. Detection accepts dedicated installations but skips links to `/usr/bin` and a simulated NixOS system profile. |
 | `windows` | Windows, on the host, with PowerShell | An archive install with the three commands on `PATH`; a system etcd adopted with `vfox link --detect etcd` and used. |
 
 Each suite installs vfox 1.1.0 from the release archive, and checks the archive against the SHA-256 pinned in the Go source. A new vfox release changes `VfoxVersion` and its checksums in `tests/e2e/common/common.go`, the `VFOX_VERSION` and `VFOX_SHA256` arguments of `tests/e2e/linux/Dockerfile`, and the same two values in `.github/workflows/test.yml`.

@@ -50,7 +50,8 @@ vfox use -g etcd@3.5.12-opt
 
 插件会跳过以下内容：
 
-- Linux 和 macOS 上的 `/`、`/usr`、`/usr/local`、`/opt/homebrew`、`/home/linuxbrew/.linuxbrew`，这些目录下共享的 `bin` 和 `sbin` 目录，以及指向上述目录的符号链接；
+- Linux 和 macOS 上的 `/`、`/usr`、`/usr/local`、`/opt/homebrew`、`/home/linuxbrew/.linuxbrew` 和 NixOS 系统目录 `/run/current-system/sw`，这些目录下共享的 `bin` 和 `sbin` 目录，以及指向上述目录的符号链接；
+- 安装根目录中的 `etcd`，如果 `vfox use` 实际会运行 `bin` 或 `etcd/bin` 中的另一份 `etcd`；
 - vfox 自己的 etcd 安装和链接，包括 `.vfox` 或旧版 `.version-fox` 目录下的会话、项目和全局链接，以及 `VFOX_HOME/sdks` 和 `VFOX_HOME/cache` 下的 etcd；
 - shim 目录，例如版本管理器加入 `PATH` 的那些目录，因为 shim 只会转发到其他位置的安装；
 - 不会打印 etcd 版本的可执行文件；

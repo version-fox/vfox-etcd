@@ -6,7 +6,7 @@
 
 ## Unreleased
 
-- 在 Linux 和 macOS 上，`vfox link --detect etcd` 会跳过系统和 Homebrew 的共享目录，避免切换 etcd 时把无关命令提到 `PATH` 最前面。插件仍能找到 Homebrew 的 etcd 专用目录。已有链接的处理方法见 [link.md](link.md)。
+- 在 Linux 和 macOS 上，`vfox link --detect etcd` 会跳过 NixOS 系统目录、Homebrew 共享 `bin` 等公共目录，避免切换 etcd 时把无关命令提到 `PATH` 最前面。插件仍能找到 etcd 专用目录，且只列出切换后会实际运行的那份 `etcd`。已有链接的处理方法见 [link.md](link.md)。
 
 ## 0.2.8 (2026-12-30)
 
