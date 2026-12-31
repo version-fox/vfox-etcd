@@ -30,7 +30,9 @@ The plugin checks `PATH` first, then the usual places for each system. A directo
 | Chocolatey on Windows | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
-`<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. If both variables are empty or unset, it is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use absolute paths to trusted directories: detection runs `etcd --version` before asking what to link.
+`<mise data>` is `MISE_DATA_DIR` if set, otherwise `XDG_DATA_HOME/mise`. A leading `~/` in either variable refers to your home directory. If both variables are empty or unset, the default is `~/.local/share/mise` on Linux and macOS or `%LOCALAPPDATA%\mise` on Windows. Use trusted directories: detection runs `etcd --version` before asking what to link.
+
+If another mise backend puts `<mise data>/installs/etcd/<version>` or its `bin` directory on `PATH`, the plugin still offers that installation as `<version>-path`. It skips version directories that are symbolic links.
 
 On Apple silicon, mise can install the Intel build of etcd. The plugin checks both `darwin-arm64` and `darwin-amd64` directories and only offers a build if it runs on your Mac.
 

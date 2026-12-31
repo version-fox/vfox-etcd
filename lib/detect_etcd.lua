@@ -72,15 +72,21 @@ local function data_root(path, windows)
 end
 
 local function mise_data_dir(windows, getenv)
-    local data = getenv("MISE_DATA_DIR")
-    if data and data ~= "" then
-        return data_root(data, windows)
+    local base = getenv("MISE_DATA_DIR")
+    local suffix = ""
+    if not base or base == "" then
+        base = getenv("XDG_DATA_HOME")
+        suffix = windows and "\\mise" or "/mise"
     end
-    local base = getenv("XDG_DATA_HOME")
-    local suffix = windows and "\\mise" or "/mise"
     if not base or base == "" then
         base = getenv(windows and "LOCALAPPDATA" or "HOME")
         suffix = windows and "\\mise" or "/.local/share/mise"
+    elseif base:sub(1, 2) == "~/" then
+        local home = getenv(windows and "USERPROFILE" or "HOME")
+        if not home or home == "" then
+            return nil
+        end
+        base = strip_trailing(home) .. base:sub(2)
     end
     base = data_root(base, windows)
     return base and base .. suffix
@@ -158,6 +164,10 @@ function detect.candidate_dirs(os_type, getenv, list, arch)
                 if etcd_utils.is_valid_version(version) then
                     local dir = root .. sep .. version
                     if tool == "etcd" then
+                        -- Other backends put the version root or its bin directory
+                        -- on PATH. Keep those links without probing them off PATH.
+                        local key = normalize(dir, windows)
+                        sources[key], sources[key .. "/bin"] = "path", "path"
                         local prefix = dir .. sep .. "etcd-v" .. version .. "-" .. os_type .. "-"
                         add_mise(prefix .. arch)
                         -- mise's aqua backend can select the Intel build for Rosetta.
@@ -342,7 +352,7 @@ function detect.find_all(options)
             if
                 exists(binary)
                 and normalize(etcd_utils.bin_dir(prefix, os_type, exists), windows) == key
-                and (windows or can_link_unix_dir(dir, resolve, sources[key] == "mise"))
+                and (windows or can_link_unix_dir(dir, resolve, sources[key] ~= nil))
             then
                 local version = probe(binary)
                 if version ~= nil then

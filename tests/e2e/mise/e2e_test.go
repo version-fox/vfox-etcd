@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/version-fox/vfox-etcd/tests/e2e/common"
@@ -124,6 +125,23 @@ func TestMiseE2E(t *testing.T) {
 				}
 			}
 			common.RunOK(t, home, env, vfox, "add", "--source", plugin, "etcd")
+			if runtime.GOOS != "windows" && tool == "etcd" {
+				// An alias can have a full version name and a real archive below it.
+				data := env["MISE_DATA_DIR"]
+				env["MISE_DATA_DIR"] = t.TempDir()
+				alias := filepath.Join(env["MISE_DATA_DIR"], "installs", tool, etcdVersion)
+				if err := os.MkdirAll(filepath.Dir(alias), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(filepath.Dir(target), alias); err != nil {
+					t.Fatal(err)
+				}
+				output := common.RunOK(t, home, env, vfox, "link", "--detect", "etcd", "-y")
+				if strings.Contains(output, "etcd@"+etcdVersion+"-mise") {
+					t.Fatalf("detected an alias instead of a real installation: %s", output)
+				}
+				env["MISE_DATA_DIR"] = data
+			}
 			linked := common.RunOK(t, home, env, vfox, "link", "--detect", "etcd", "-y")
 			checkLink := func(source, dir string) {
 				t.Helper()

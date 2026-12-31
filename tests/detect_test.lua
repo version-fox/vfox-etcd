@@ -155,6 +155,27 @@ check_mise("windows", "amd64", { LOCALAPPDATA = "C:\\Users\\me\\Local" }, "C:\\U
 check_mise("windows", "amd64", { XDG_DATA_HOME = "D:\\data", LOCALAPPDATA = "C:\\local" }, "D:\\data\\mise")
 check_mise("windows", "amd64", { MISE_DATA_DIR = "D:\\other\\", XDG_DATA_HOME = "D:\\data" }, "D:\\other")
 
+-- Backends linked under the name "etcd" also put the version root or its bin
+-- directory on PATH. Keep the existing link names without probing extra files.
+local root = "/home/me/data/installs/etcd"
+local flat, bin = root .. "/3.7.5", root .. "/3.5.12/bin"
+local paths = { HOME = "/home/me", MISE_DATA_DIR = "/home/me/data", PATH = root .. "/latest:" .. flat .. ":" .. bin }
+options, probed = fake({
+    [flat .. "/etcd"] = true,
+    [bin .. "/etcd"] = true,
+    [root .. "/latest/etcd"] = true,
+    [root .. "/3.6.8/etcd"] = true,
+}, { [flat .. "/etcd"] = "3.7.5", [bin .. "/etcd"] = "3.5.12" }, { [root] = { "3.7.5", "3.5.12", "3.6.8" } })
+options.getenv = function(name)
+    return paths[name]
+end
+found = detect.find_all(options)
+assert(names(found) == "3.7.5-path " .. flat .. "; 3.5.12-path " .. root .. "/3.5.12", names(found))
+assert(#probed == 2, table.concat(probed, "; "))
+
+check_mise("linux", "amd64", { HOME = "/home/me", MISE_DATA_DIR = "~/my data" }, "/home/me/my data")
+check_mise("linux", "amd64", { HOME = "/home/me", XDG_DATA_HOME = "~/data/" }, "/home/me/data/mise")
+
 -- New candidates go through the same target and activation checks as PATH entries.
 local plugin_root = "/mise/installs/vfox-version-fox-vfox-etcd"
 options, probed = fake({

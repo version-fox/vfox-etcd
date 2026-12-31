@@ -30,7 +30,9 @@ vfox link --detect etcd -y
 | Windows 上的 Chocolatey | `%ProgramData%\etcd` | `-system` |
 | Scoop | `%USERPROFILE%\scoop\apps\etcd\current` | `-scoop` |
 
-`<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录的绝对路径：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
+`<mise data>` 优先使用 `MISE_DATA_DIR`，其次是 `XDG_DATA_HOME/mise`。两个变量开头的 `~/` 都表示用户主目录。如果两个变量都为空或未设置，Linux 和 macOS 使用 `~/.local/share/mise`，Windows 使用 `%LOCALAPPDATA%\mise`。请使用可信目录：插件会先执行 `etcd --version`，然后才询问要链接哪些安装。
+
+如果其他 mise 后端将 `<mise data>/installs/etcd/<version>` 或其 `bin` 子目录加入 `PATH`，插件仍会以 `<version>-path` 列出这份安装。插件会跳过本身是符号链接的版本目录。
 
 在搭载 Apple 芯片的 Mac 上，mise 可能会安装 Intel 版 etcd。插件会检查 `darwin-arm64` 和 `darwin-amd64` 两种目录，只列出能在当前 Mac 上运行的版本。
 
