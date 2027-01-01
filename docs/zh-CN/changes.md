@@ -4,7 +4,7 @@
 
 以下是每个发布版本中用户能够感知到的变化。GitHub 的发布页面列出了对应的拉取请求。
 
-## Unreleased
+## 0.2.9 (2027-01-01)
 
 - 即使 `etcd` 不在 `PATH` 中，`vfox link --detect etcd` 也能找到 mise 通过内置后端或本插件安装的版本（`-mise`）。检测会跳过 `latest` 等别名，保留 `PATH` 上 failpoint 构建的 `-path` 后缀，并支持 Windows 上以 `~\` 开头的 mise 数据目录。参见 [link.md](link.md)。
 - 在 Windows 上，插件无需依赖 `PATH` 就能找到 Chocolatey 安装在 `%ProgramData%\etcd` 中的版本（`-system`）。如果无法核实安装包和所有者，即使这个目录已在 `PATH` 中，插件也会跳过它。
