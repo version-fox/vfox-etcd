@@ -148,24 +148,32 @@ func InstallVfox(t testing.TB, home string) string {
 		t.Fatalf("no pinned vfox release for %s", key)
 	}
 	bin := filepath.Join(home, "bin")
+	InstallTool(t, bin, release.url, release.sha256, release.binary)
+	return bin
+}
+
+// InstallTool checks the archive before extracting just the named executable.
+// Return an absolute path so exec.Command never finds a host tool instead.
+func InstallTool(t testing.TB, bin, url, checksum, binary string) string {
+	t.Helper()
 	if err := os.MkdirAll(bin, 0o755); err != nil {
-		t.Fatalf("create vfox bin directory: %v", err)
+		t.Fatalf("create bin directory: %v", err)
 	}
 
-	archive := filepath.Join(t.TempDir(), filepath.Base(release.url))
-	download(t, release.url, archive)
-	verifySHA256(t, archive, release.sha256)
+	archive := filepath.Join(t.TempDir(), filepath.Base(url))
+	download(t, url, archive)
+	verifySHA256(t, archive, checksum)
 
-	dest := filepath.Join(bin, release.binary)
-	if strings.HasSuffix(release.url, ".zip") {
-		extractZip(t, archive, release.binary, dest)
+	dest := filepath.Join(bin, binary)
+	if strings.HasSuffix(url, ".zip") {
+		extractZip(t, archive, binary, dest)
 	} else {
-		extractTar(t, archive, release.binary, dest)
+		extractTar(t, archive, binary, dest)
 	}
 	if err := os.Chmod(dest, 0o755); err != nil {
-		t.Fatalf("make vfox executable: %v", err)
+		t.Fatalf("make %s executable: %v", binary, err)
 	}
-	return bin
+	return dest
 }
 
 func download(t testing.TB, url, dest string) {
